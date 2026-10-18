@@ -3,9 +3,10 @@ ticket_id: "TICK-022"
 title: "Implement Procedural Synthetic Plate Compositor with Stage 3 Jitter"
 phase: 2
 subsystem: "Subsystem B"
-status: "VERIFIED"
+status: "CLOSED"
 assignee: "worker-cv-synthetic"
 verification_command: .venv/bin/python ml-platform/synthetic_factory/test_synthetic_factory.py
+commit_hash: "f2bff89"
 ---
 
 ### Objective
