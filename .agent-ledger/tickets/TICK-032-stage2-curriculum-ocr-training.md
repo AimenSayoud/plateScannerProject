@@ -3,8 +3,8 @@ ticket_id: "TICK-032"
 title: "Implement Stage 2 Two-Phase Curriculum Sequence OCR Trainer"
 phase: 3
 subsystem: "Subsystem C"
-status: "OPEN"
-assignee: "unassigned"
+status: "VERIFIED"
+assignee: "worker-ml-ocr"
 verification_command: ".venv/bin/python ml-platform/training/test_ocr_pipeline.py"
 ---
 

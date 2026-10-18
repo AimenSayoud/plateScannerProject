@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T19:48:46.535646+00:00",
+  "last_updated": "2026-10-18T19:49:56.460454+00:00",
   "total_tickets": 9,
   "tickets": {
     "TICK-010": {
@@ -63,9 +63,10 @@
       "title": "Configure Stage 1 YOLO11n-pose Detector Training Lab",
       "phase": 3,
       "subsystem": "Subsystem C",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-ml-detector",
       "verification_command": ".venv/bin/python ml-platform/training/test_detector_pipeline.py",
+      "commit_hash": 4189943,
       "file": ".agent-ledger/tickets/TICK-031-stage1-detector-training.md"
     },
     "TICK-032": {
@@ -73,8 +74,8 @@
       "title": "Implement Stage 2 Two-Phase Curriculum Sequence OCR Trainer",
       "phase": 3,
       "subsystem": "Subsystem C",
-      "status": "OPEN",
-      "assignee": "unassigned",
+      "status": "VERIFIED",
+      "assignee": "worker-ml-ocr",
       "verification_command": ".venv/bin/python ml-platform/training/test_ocr_pipeline.py",
       "file": ".agent-ledger/tickets/TICK-032-stage2-curriculum-ocr-training.md"
     },

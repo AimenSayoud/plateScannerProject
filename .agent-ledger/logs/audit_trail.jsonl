@@ -12,3 +12,6 @@
 {"timestamp": "2026-10-18T18:08:53.381240+00:00", "event": "TICKET_CLOSED", "ticket_id": "TICK-024", "details": {"commit_hash": "138ab9f"}}
 {"timestamp": "2026-10-18T19:47:42.424886+00:00", "event": "TICKET_CLAIMED", "ticket_id": "TICK-031", "details": {"assignee": "worker-ml-detector"}}
 {"timestamp": "2026-10-18T19:48:46.538899+00:00", "event": "TICKET_VERIFIED", "ticket_id": "TICK-031", "details": {"command": ".venv/bin/python ml-platform/training/test_detector_pipeline.py", "returncode": 0}}
+{"timestamp": "2026-10-18T19:48:55.426697+00:00", "event": "TICKET_CLOSED", "ticket_id": "TICK-031", "details": {"commit_hash": "4189943"}}
+{"timestamp": "2026-10-18T19:49:02.586792+00:00", "event": "TICKET_CLAIMED", "ticket_id": "TICK-032", "details": {"assignee": "worker-ml-ocr"}}
+{"timestamp": "2026-10-18T19:49:56.462315+00:00", "event": "TICKET_VERIFIED", "ticket_id": "TICK-032", "details": {"command": ".venv/bin/python ml-platform/training/test_ocr_pipeline.py", "returncode": 0}}

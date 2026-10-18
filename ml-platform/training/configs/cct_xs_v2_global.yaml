@@ -1,0 +1,45 @@
+# cct_xs_v2_global.yaml
+# Architecture & Two-Phase Curriculum Configuration for Sequence OCR
+# Backbone: Compact Convolutional Transformer (CCT-XS-v2)
+
+model:
+  name: cct_xs_v2_global
+  img_height: 64
+  img_width: 160
+  channels: 3
+  max_plate_slots: 9
+  alphabet_file: ../../shared-specs/alphabets/latin_global_37.txt
+  alphabet_size: 37
+  pad_char: "_"
+  embedding_dim: 128
+  num_heads: 4
+  num_transformer_layers: 2
+  mlp_ratio: 2.0
+  dropout: 0.1
+
+curriculum_training:
+  # Phase 1: Synthetic Pre-Training
+  phase_1:
+    name: "Synthetic Geometry & Typography Pre-Training"
+    epochs: 50
+    lr: 0.001
+    min_lr: 0.00001
+    optimizer: AdamW
+    weight_decay: 0.01
+    batch_size: 128
+    synthetic_ratio: 0.88   # 150k synthetic / 170k total (~88%)
+    real_ratio: 0.12        # 20k real / 170k total (~12%)
+    label_smoothing: 0.0
+
+  # Phase 2: Real-World Domain Adaptation
+  phase_2:
+    name: "Real-World Domain Adaptation & Calibration"
+    epochs: 30              # Epochs 51 to 80
+    lr: 0.0001
+    min_lr: 0.000001
+    optimizer: AdamW
+    weight_decay: 0.01
+    batch_size: 64
+    synthetic_ratio: 0.20   # 20% Hard synthetic crops
+    real_ratio: 0.80        # 80% Real outdoor crops
+    label_smoothing: 0.05   # Calibrates probabilities for Stage 5 Temporal Consensus
