@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T20:09:25.387449+00:00",
+  "last_updated": "2026-10-18T20:10:49.695554+00:00",
   "total_tickets": 20,
   "tickets": {
     "TICK-010": {
@@ -173,9 +173,10 @@
       "title": "Implement Core Model Manager with SHA-256 Checksum Validation",
       "phase": 5,
       "subsystem": "Subsystem E",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-model-manager",
       "verification_command": ".venv/bin/python android-client/core-model-manager/test_model_manager.py",
+      "commit_hash": "d3364c2",
       "file": ".agent-ledger/tickets/TICK-051-core-model-manager.md"
     },
     "TICK-052": {
@@ -183,8 +184,8 @@
       "title": "Implement Room Database, Scan Record DAO and DataStore Preferences",
       "phase": 5,
       "subsystem": "Subsystem G",
-      "status": "OPEN",
-      "assignee": "unassigned",
+      "status": "VERIFIED",
+      "assignee": "worker-database",
       "verification_command": ".venv/bin/python android-client/core-database/test_database_and_preferences.py",
       "file": ".agent-ledger/tickets/TICK-052-core-database-room-datastore.md"
     },
