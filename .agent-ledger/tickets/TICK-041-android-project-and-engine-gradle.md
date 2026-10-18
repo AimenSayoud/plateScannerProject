@@ -3,8 +3,8 @@ ticket_id: "TICK-041"
 title: "Configure Android Client Project & Core Engine Gradle Module"
 phase: 4
 subsystem: "Subsystem F"
-status: "OPEN"
-assignee: "unassigned"
+status: "VERIFIED"
+assignee: "worker-android-gradle"
 verification_command: ".venv/bin/python android-client/test_project_structure.py"
 ---
 
