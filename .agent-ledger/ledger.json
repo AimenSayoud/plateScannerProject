@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T17:59:30.385359+00:00",
+  "last_updated": "2026-10-18T18:02:40.811519+00:00",
   "total_tickets": 5,
   "tickets": {
     "TICK-010": {
@@ -19,9 +19,9 @@
       "title": "Configure ML Platform Workspace & Dependencies",
       "phase": 2,
       "subsystem": "Subsystem A & B Core",
-      "status": "OPEN",
-      "assignee": "unassigned",
-      "verification_command": "python3 -c 'import cv2, PIL, numpy; print(\\\"ML Platform Core Ready\\\")",
+      "status": "VERIFIED",
+      "assignee": "worker-ml-platform",
+      "verification_command": ".venv/bin/python -c \"import cv2, PIL, numpy; print('ML Platform Core Ready')\"",
       "file": ".agent-ledger/tickets/TICK-021-python-ml-environment.md"
     },
     "TICK-022": {

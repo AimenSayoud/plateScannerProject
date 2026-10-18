@@ -3,9 +3,9 @@ ticket_id: "TICK-021"
 title: "Configure ML Platform Workspace & Dependencies"
 phase: 2
 subsystem: "Subsystem A & B Core"
-status: "OPEN"
-assignee: "unassigned"
-verification_command: "python3 -c 'import cv2, PIL, numpy; print(\"ML Platform Core Ready\")'"
+status: "VERIFIED"
+assignee: "worker-ml-platform"
+verification_command: .venv/bin/python -c "import cv2, PIL, numpy; print('ML Platform Core Ready')"
 ---
 
 ### Objective

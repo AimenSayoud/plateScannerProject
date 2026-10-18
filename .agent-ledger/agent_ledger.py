@@ -35,9 +35,10 @@ def parse_frontmatter(content: str):
         if ":" in line:
             k, v = line.split(":", 1)
             k = k.strip()
-            v = v.strip().strip('"').strip("'")
+            v = v.strip()
+            if (v.startswith('"') and v.endswith('"')) or (v.startswith("'") and v.endswith("'")):
+                v = v[1:-1]
             if v.startswith("[") and v.endswith("]"):
-                # parse list of strings
                 items = [i.strip().strip('"').strip("'") for i in v[1:-1].split(",") if i.strip()]
                 meta[k] = items
             elif v.isdigit():
