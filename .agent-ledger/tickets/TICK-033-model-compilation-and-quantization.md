@@ -3,9 +3,10 @@ ticket_id: "TICK-033"
 title: "Build Model Compilation, Mixed-Precision Quantization & ORT Factory"
 phase: 3
 subsystem: "Subsystem D"
-status: "VERIFIED"
+status: "CLOSED"
 assignee: "worker-model-compiler"
 verification_command: ".venv/bin/python ml-platform/model_compiler/test_compiler.py"
+commit_hash: "45cb039"
 ---
 
 ### Objective
