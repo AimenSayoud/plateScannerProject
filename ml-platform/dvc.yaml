@@ -1,0 +1,37 @@
+# dvc.yaml
+# Reproducible 4-Stage Data and Training Pipeline DAG for Global Offline ALPR
+stages:
+  prepare_detector_data:
+    cmd: python data_engineering/ingest_public_datasets.py --output datasets/detector_pose
+    deps:
+      - data_engineering/ingest_public_datasets.py
+      - data_engineering/auto_label_4corners_teacher.py
+    outs:
+      - datasets/detector_pose
+
+  generate_synthetic_ocr:
+    cmd: python synthetic_factory/renderer.py --specs ../shared-specs/regional_syntax_rules.json --count 150000
+    deps:
+      - synthetic_factory/renderer.py
+      - synthetic_factory/augmentor.py
+      - ../shared-specs/regional_syntax_rules.json
+    outs:
+      - datasets/ocr_crops/synthetic_train
+
+  train_stage1_detector:
+    cmd: python training/train_detector.py --config training/configs/yolo11n_pose_plate.yaml
+    deps:
+      - datasets/detector_pose
+      - training/train_detector.py
+      - training/configs/yolo11n_pose_plate.yaml
+    outs:
+      - artifacts/models/plate_detector_yolo11n_pose.onnx
+
+  train_stage2_ocr:
+    cmd: python training/train_ocr.py --config training/configs/cct_xs_v2_global.yaml
+    deps:
+      - datasets/ocr_crops/synthetic_train
+      - training/train_ocr.py
+      - training/configs/cct_xs_v2_global.yaml
+    outs:
+      - artifacts/models/plate_ocr_cct_xs_global.onnx

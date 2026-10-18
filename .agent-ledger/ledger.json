@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T18:06:52.703420+00:00",
+  "last_updated": "2026-10-18T18:08:41.703863+00:00",
   "total_tickets": 5,
   "tickets": {
     "TICK-010": {
@@ -41,9 +41,10 @@
       "title": "Implement Teacher-Student SAM 2 Auto-Labeler with Clockwise Sorting",
       "phase": 2,
       "subsystem": "Subsystem A",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-ml-data-eng",
       "verification_command": ".venv/bin/python ml-platform/data_engineering/test_auto_labeler.py",
+      "commit_hash": "83650aa",
       "file": ".agent-ledger/tickets/TICK-023-sam2-teacher-auto-labeler.md"
     },
     "TICK-024": {
@@ -51,9 +52,9 @@
       "title": "Configure DVC Pipeline DAG & Dataset Integrity Validator",
       "phase": 2,
       "subsystem": "Subsystem A / MLOps",
-      "status": "OPEN",
-      "assignee": "unassigned",
-      "verification_command": "python3 ml-platform/data_engineering/validate_dataset_integrity.py --test",
+      "status": "VERIFIED",
+      "assignee": "worker-mlops",
+      "verification_command": ".venv/bin/python ml-platform/data_engineering/validate_dataset_integrity.py --test",
       "file": ".agent-ledger/tickets/TICK-024-dvc-pipeline-and-data-integrity.md"
     }
   }

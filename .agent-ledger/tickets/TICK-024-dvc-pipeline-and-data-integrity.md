@@ -3,9 +3,9 @@ ticket_id: "TICK-024"
 title: "Configure DVC Pipeline DAG & Dataset Integrity Validator"
 phase: 2
 subsystem: "Subsystem A / MLOps"
-status: "OPEN"
-assignee: "unassigned"
-verification_command: "python3 ml-platform/data_engineering/validate_dataset_integrity.py --test"
+status: "VERIFIED"
+assignee: "worker-mlops"
+verification_command: .venv/bin/python ml-platform/data_engineering/validate_dataset_integrity.py --test
 ---
 
 ### Objective
