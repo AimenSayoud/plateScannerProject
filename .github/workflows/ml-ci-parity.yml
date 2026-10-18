@@ -40,7 +40,7 @@ jobs:
         run: pytest ml-platform/synthetic_factory/test_synthetic_factory.py
 
       - name: Run Teacher Auto-Labeler Tests
-        run: pytest ml-platform/data_engineering/test_data_engineering.py
+        run: pytest ml-platform/data_engineering/test_auto_labeler.py
 
   model-compiler-and-parity-gate:
     name: Model Compiler & Cross-Platform Golden Parity Gate

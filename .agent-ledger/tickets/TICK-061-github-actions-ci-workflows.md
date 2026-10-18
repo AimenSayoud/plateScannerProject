@@ -3,9 +3,10 @@ ticket_id: "TICK-061"
 title: "Configure GitHub Actions Workflows for ML Parity and Android CI"
 phase: 6
 subsystem: "Subsystem K"
-status: "VERIFIED"
+status: "CLOSED"
 assignee: "worker-ci-cd"
 verification_command: ".venv/bin/python scripts/verify_ci_workflows.py"
+commit_hash: "d0e7e2d"
 ---
 
 ### Objective

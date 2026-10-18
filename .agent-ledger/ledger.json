@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T20:19:34.063478+00:00",
+  "last_updated": "2026-10-18T20:22:13.136356+00:00",
   "total_tickets": 22,
   "tickets": {
     "TICK-010": {
@@ -228,9 +228,10 @@
       "title": "Configure GitHub Actions Workflows for ML Parity and Android CI",
       "phase": 6,
       "subsystem": "Subsystem K",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-ci-cd",
       "verification_command": ".venv/bin/python scripts/verify_ci_workflows.py",
+      "commit_hash": "d0e7e2d",
       "file": ".agent-ledger/tickets/TICK-061-github-actions-ci-workflows.md"
     },
     "TICK-062": {
@@ -238,8 +239,8 @@
       "title": "Verify Section 12 Production Readiness Checklist & Monorepo Audit",
       "phase": 6,
       "subsystem": "Subsystem L",
-      "status": "OPEN",
-      "assignee": "unassigned",
+      "status": "VERIFIED",
+      "assignee": "lead-architect",
       "verification_command": ".venv/bin/python scripts/verify_production_readiness.py",
       "file": ".agent-ledger/tickets/TICK-062-production-readiness-audit.md"
     }

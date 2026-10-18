@@ -31,10 +31,10 @@ jobs:
         run: python android-client/test_app_architecture.py
 
       - name: Verify Core Engine Rectifier & 2-Line Split
-        run: python android-client/core-alpr-engine/test_rectifier.py
+        run: python android-client/core-alpr-engine/test_rectifier_logic.py
 
       - name: Verify Zero-Copy Detector Direct Buffers
-        run: python android-client/core-alpr-engine/test_detector_direct_buffer.py
+        run: python android-client/core-alpr-engine/test_detector_contract.py
 
       - name: Verify Dual OCR Decoders
         run: python android-client/core-alpr-engine/test_ocr_decoders.py
