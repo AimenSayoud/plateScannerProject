@@ -1,0 +1,73 @@
+name: ML Platform & Golden Parity CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ml-platform/**'
+      - 'shared-specs/**'
+      - '.github/workflows/ml-ci-parity.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ml-platform/**'
+      - 'shared-specs/**'
+      - '.github/workflows/ml-ci-parity.yml'
+
+jobs:
+  validate-specs-and-datasets:
+    name: Validate Shared Specs & Synthetic Factory
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install opencv-python-headless pillow numpy albumentations onnx onnxruntime pydantic pytest pyyaml
+
+      - name: Validate Shared Specifications Schema
+        run: python shared-specs/validate_specs.py
+
+      - name: Run Synthetic Factory Tests
+        run: pytest ml-platform/synthetic_factory/test_synthetic_factory.py
+
+      - name: Run Teacher Auto-Labeler Tests
+        run: pytest ml-platform/data_engineering/test_data_engineering.py
+
+  model-compiler-and-parity-gate:
+    name: Model Compiler & Cross-Platform Golden Parity Gate
+    needs: validate-specs-and-datasets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install opencv-python-headless pillow numpy albumentations onnx onnxruntime pydantic pytest pyyaml
+
+      - name: Verify Stage 1 Detector Pipeline
+        run: pytest ml-platform/training/test_detector_pipeline.py
+
+      - name: Verify Stage 2 OCR Curriculum Pipeline
+        run: pytest ml-platform/training/test_ocr_pipeline.py
+
+      - name: Verify Model Compiler & Quantization
+        run: pytest ml-platform/model_compiler/test_compiler.py
+
+      - name: Run Section 12 Cross-Platform Golden Parity Gate
+        run: python ml-platform/model_compiler/verify_golden_parity.py

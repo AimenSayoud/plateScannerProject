@@ -3,9 +3,10 @@ ticket_id: "TICK-055"
 title: "Wire Multi-Module Gradle, Hilt DI Container & Compose App Shell"
 phase: 5
 subsystem: "Subsystem J"
-status: "VERIFIED"
+status: "CLOSED"
 assignee: "worker-app-shell"
 verification_command: ".venv/bin/python android-client/test_app_architecture.py"
+commit_hash: "32d4412"
 ---
 
 ### Objective

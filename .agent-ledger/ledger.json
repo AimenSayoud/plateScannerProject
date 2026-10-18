@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T20:17:44.974303+00:00",
-  "total_tickets": 20,
+  "last_updated": "2026-10-18T20:19:34.063478+00:00",
+  "total_tickets": 22,
   "tickets": {
     "TICK-010": {
       "ticket_id": "TICK-010",
@@ -217,10 +217,31 @@
       "title": "Wire Multi-Module Gradle, Hilt DI Container & Compose App Shell",
       "phase": 5,
       "subsystem": "Subsystem J",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-app-shell",
       "verification_command": ".venv/bin/python android-client/test_app_architecture.py",
+      "commit_hash": "32d4412",
       "file": ".agent-ledger/tickets/TICK-055-app-hilt-navigation-shell.md"
+    },
+    "TICK-061": {
+      "ticket_id": "TICK-061",
+      "title": "Configure GitHub Actions Workflows for ML Parity and Android CI",
+      "phase": 6,
+      "subsystem": "Subsystem K",
+      "status": "VERIFIED",
+      "assignee": "worker-ci-cd",
+      "verification_command": ".venv/bin/python scripts/verify_ci_workflows.py",
+      "file": ".agent-ledger/tickets/TICK-061-github-actions-ci-workflows.md"
+    },
+    "TICK-062": {
+      "ticket_id": "TICK-062",
+      "title": "Verify Section 12 Production Readiness Checklist & Monorepo Audit",
+      "phase": 6,
+      "subsystem": "Subsystem L",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python scripts/verify_production_readiness.py",
+      "file": ".agent-ledger/tickets/TICK-062-production-readiness-audit.md"
     }
   }
 }
