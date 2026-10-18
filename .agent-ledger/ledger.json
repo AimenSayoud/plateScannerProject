@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T20:03:12.366313+00:00",
+  "last_updated": "2026-10-18T20:06:21.725277+00:00",
   "total_tickets": 15,
   "tickets": {
     "TICK-010": {
@@ -151,9 +151,10 @@
       "title": "Implement Temporal Multi-Frame Tracker & Regional Syntax Validator",
       "phase": 4,
       "subsystem": "Subsystem F",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-android-consensus",
       "verification_command": ".venv/bin/python android-client/core-alpr-engine/test_consensus_and_syntax.py",
+      "commit_hash": "e99a06c",
       "file": ".agent-ledger/tickets/TICK-045-temporal-tracker-and-syntax-validator.md"
     },
     "TICK-046": {
@@ -161,8 +162,8 @@
       "title": "Implement Production AlprPipelineCoordinator in Kotlin",
       "phase": 4,
       "subsystem": "Subsystem F",
-      "status": "OPEN",
-      "assignee": "unassigned",
+      "status": "VERIFIED",
+      "assignee": "worker-android-coordinator",
       "verification_command": ".venv/bin/python android-client/core-alpr-engine/test_coordinator_flow.py",
       "file": ".agent-ledger/tickets/TICK-046-pipeline-coordinator-unification.md"
     }
