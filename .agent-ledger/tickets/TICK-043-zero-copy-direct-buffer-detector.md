@@ -3,9 +3,10 @@ ticket_id: "TICK-043"
 title: "Implement Zero-Copy Direct Native Buffer Plate Detector in Kotlin"
 phase: 4
 subsystem: "Subsystem F"
-status: "VERIFIED"
+status: "CLOSED"
 assignee: "worker-android-detector"
 verification_command: ".venv/bin/python android-client/core-alpr-engine/test_detector_contract.py"
+commit_hash: "8834127"
 ---
 
 ### Objective
