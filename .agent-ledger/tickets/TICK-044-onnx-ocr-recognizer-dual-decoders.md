@@ -3,9 +3,10 @@ ticket_id: "TICK-044"
 title: "Implement ONNX Sequence OCR Recognizer with Dual Decoders in Kotlin"
 phase: 4
 subsystem: "Subsystem F"
-status: "VERIFIED"
+status: "CLOSED"
 assignee: "worker-android-ocr"
 verification_command: ".venv/bin/python android-client/core-alpr-engine/test_ocr_decoders.py"
+commit_hash: "a101c41"
 ---
 
 ### Objective
