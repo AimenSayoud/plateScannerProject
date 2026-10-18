@@ -3,8 +3,8 @@ ticket_id: "TICK-054"
 title: "Implement Scan History, CSV/JSON Export & Active Learning Collector"
 phase: 5
 subsystem: "Subsystem I"
-status: "OPEN"
-assignee: "unassigned"
+status: "VERIFIED"
+assignee: "worker-history-settings"
 verification_command: ".venv/bin/python android-client/feature-history/test_history_and_settings.py"
 ---
 

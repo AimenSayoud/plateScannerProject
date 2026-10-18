@@ -3,9 +3,10 @@ ticket_id: "TICK-053"
 title: "Implement CameraX Analyzer, 3-State Thermal Machine & Compose Reticle"
 phase: 5
 subsystem: "Subsystem H"
-status: "VERIFIED"
+status: "CLOSED"
 assignee: "worker-scanner"
 verification_command: ".venv/bin/python android-client/feature-scanner/test_scanner_flow.py"
+commit_hash: "52bfa5b"
 ---
 
 ### Objective
