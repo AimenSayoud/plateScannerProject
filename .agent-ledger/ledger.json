@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T20:08:14.420416+00:00",
+  "last_updated": "2026-10-18T20:09:25.387449+00:00",
   "total_tickets": 20,
   "tickets": {
     "TICK-010": {
@@ -173,8 +173,8 @@
       "title": "Implement Core Model Manager with SHA-256 Checksum Validation",
       "phase": 5,
       "subsystem": "Subsystem E",
-      "status": "OPEN",
-      "assignee": "unassigned",
+      "status": "VERIFIED",
+      "assignee": "worker-model-manager",
       "verification_command": ".venv/bin/python android-client/core-model-manager/test_model_manager.py",
       "file": ".agent-ledger/tickets/TICK-051-core-model-manager.md"
     },

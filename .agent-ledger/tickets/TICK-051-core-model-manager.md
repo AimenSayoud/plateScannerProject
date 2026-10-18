@@ -3,8 +3,8 @@ ticket_id: "TICK-051"
 title: "Implement Core Model Manager with SHA-256 Checksum Validation"
 phase: 5
 subsystem: "Subsystem E"
-status: "OPEN"
-assignee: "unassigned"
+status: "VERIFIED"
+assignee: "worker-model-manager"
 verification_command: ".venv/bin/python android-client/core-model-manager/test_model_manager.py"
 ---
 
