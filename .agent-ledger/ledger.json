@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T20:15:42.433146+00:00",
+  "last_updated": "2026-10-18T20:17:44.974303+00:00",
   "total_tickets": 20,
   "tickets": {
     "TICK-010": {
@@ -206,9 +206,10 @@
       "title": "Implement Scan History, CSV/JSON Export & Active Learning Collector",
       "phase": 5,
       "subsystem": "Subsystem I",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-history-settings",
       "verification_command": ".venv/bin/python android-client/feature-history/test_history_and_settings.py",
+      "commit_hash": 2023057,
       "file": ".agent-ledger/tickets/TICK-054-feature-history-and-settings.md"
     },
     "TICK-055": {
@@ -216,8 +217,8 @@
       "title": "Wire Multi-Module Gradle, Hilt DI Container & Compose App Shell",
       "phase": 5,
       "subsystem": "Subsystem J",
-      "status": "OPEN",
-      "assignee": "unassigned",
+      "status": "VERIFIED",
+      "assignee": "worker-app-shell",
       "verification_command": ".venv/bin/python android-client/test_app_architecture.py",
       "file": ".agent-ledger/tickets/TICK-055-app-hilt-navigation-shell.md"
     }
