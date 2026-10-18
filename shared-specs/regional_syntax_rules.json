@@ -39,7 +39,7 @@
       "valid_prefixes": [
         "B", "C", "D", "E", "F", "G", "K", "L", "N", "O", "P", "R", "S", "T", "W", "Z"
       ],
-      "regex": "^[B-Z][A-Z]{1,2}[0-9]{4,5}[A-Z]{0,2}$",
+      "regex": "^[B-Z][A-Z]{1,2}[0-9]{3,5}[A-Z]{0,2}$",
       "description": "1st letter is Voivodeship, 2nd (and optional 3rd) are Powiat. Letter Q is forbidden. Suffix group can be numeric or mixed alphanumeric."
     },
     {
@@ -69,18 +69,18 @@
       "name": "Germany",
       "ocr_pack": "latin_global_base",
       "templates": [
-        "LDDDD",
-        "LDDDDL",
         "LLDDD",
         "LLDDDD",
         "LLDDDL",
-        "LLDDDDD",
         "LLLDDD",
         "LLLDDDD",
-        "LLLDDDL"
+        "LLLDDDL",
+        "LLLLDDD",
+        "LLLLDDDD",
+        "LLLLDDDL"
       ],
       "optional_suffixes": ["E", "H"],
-      "regex": "^[A-Z]{1,3}[A-Z]{1,2}[0-9]{1,4}[EH]?$",
+      "regex": "^[A-Z]{2,5}[0-9]{1,4}[EH]?$",
       "description": "1-3 letters for city/district prefix, 1-2 middle letters, 1-4 digits. Trailing E (electric) or H (historic) is allowed."
     },
     {

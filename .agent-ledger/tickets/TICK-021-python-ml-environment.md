@@ -3,9 +3,10 @@ ticket_id: "TICK-021"
 title: "Configure ML Platform Workspace & Dependencies"
 phase: 2
 subsystem: "Subsystem A & B Core"
-status: "VERIFIED"
+status: "CLOSED"
 assignee: "worker-ml-platform"
 verification_command: .venv/bin/python -c "import cv2, PIL, numpy; print('ML Platform Core Ready')"
+commit_hash: "c6b8079"
 ---
 
 ### Objective
