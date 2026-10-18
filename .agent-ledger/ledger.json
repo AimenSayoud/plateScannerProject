@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T20:06:21.725277+00:00",
-  "total_tickets": 15,
+  "last_updated": "2026-10-18T20:08:14.420416+00:00",
+  "total_tickets": 20,
   "tickets": {
     "TICK-010": {
       "ticket_id": "TICK-010",
@@ -162,10 +162,61 @@
       "title": "Implement Production AlprPipelineCoordinator in Kotlin",
       "phase": 4,
       "subsystem": "Subsystem F",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-android-coordinator",
       "verification_command": ".venv/bin/python android-client/core-alpr-engine/test_coordinator_flow.py",
+      "commit_hash": 6646560,
       "file": ".agent-ledger/tickets/TICK-046-pipeline-coordinator-unification.md"
+    },
+    "TICK-051": {
+      "ticket_id": "TICK-051",
+      "title": "Implement Core Model Manager with SHA-256 Checksum Validation",
+      "phase": 5,
+      "subsystem": "Subsystem E",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python android-client/core-model-manager/test_model_manager.py",
+      "file": ".agent-ledger/tickets/TICK-051-core-model-manager.md"
+    },
+    "TICK-052": {
+      "ticket_id": "TICK-052",
+      "title": "Implement Room Database, Scan Record DAO and DataStore Preferences",
+      "phase": 5,
+      "subsystem": "Subsystem G",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python android-client/core-database/test_database_and_preferences.py",
+      "file": ".agent-ledger/tickets/TICK-052-core-database-room-datastore.md"
+    },
+    "TICK-053": {
+      "ticket_id": "TICK-053",
+      "title": "Implement CameraX Analyzer, 3-State Thermal Machine & Compose Reticle",
+      "phase": 5,
+      "subsystem": "Subsystem H",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python android-client/feature-scanner/test_scanner_flow.py",
+      "file": ".agent-ledger/tickets/TICK-053-feature-scanner-thermal-statemachine.md"
+    },
+    "TICK-054": {
+      "ticket_id": "TICK-054",
+      "title": "Implement Scan History, CSV/JSON Export & Active Learning Collector",
+      "phase": 5,
+      "subsystem": "Subsystem I",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python android-client/feature-history/test_history_and_settings.py",
+      "file": ".agent-ledger/tickets/TICK-054-feature-history-and-settings.md"
+    },
+    "TICK-055": {
+      "ticket_id": "TICK-055",
+      "title": "Wire Multi-Module Gradle, Hilt DI Container & Compose App Shell",
+      "phase": 5,
+      "subsystem": "Subsystem J",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python android-client/test_app_architecture.py",
+      "file": ".agent-ledger/tickets/TICK-055-app-hilt-navigation-shell.md"
     }
   }
 }

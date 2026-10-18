@@ -3,9 +3,10 @@ ticket_id: "TICK-046"
 title: "Implement Production AlprPipelineCoordinator in Kotlin"
 phase: 4
 subsystem: "Subsystem F"
-status: "VERIFIED"
+status: "CLOSED"
 assignee: "worker-android-coordinator"
 verification_command: ".venv/bin/python android-client/core-alpr-engine/test_coordinator_flow.py"
+commit_hash: "6646560"
 ---
 
 ### Objective
