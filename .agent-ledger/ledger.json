@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T20:10:49.695554+00:00",
+  "last_updated": "2026-10-18T20:13:12.395964+00:00",
   "total_tickets": 20,
   "tickets": {
     "TICK-010": {
@@ -184,9 +184,10 @@
       "title": "Implement Room Database, Scan Record DAO and DataStore Preferences",
       "phase": 5,
       "subsystem": "Subsystem G",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-database",
       "verification_command": ".venv/bin/python android-client/core-database/test_database_and_preferences.py",
+      "commit_hash": "70e1119",
       "file": ".agent-ledger/tickets/TICK-052-core-database-room-datastore.md"
     },
     "TICK-053": {
@@ -194,8 +195,8 @@
       "title": "Implement CameraX Analyzer, 3-State Thermal Machine & Compose Reticle",
       "phase": 5,
       "subsystem": "Subsystem H",
-      "status": "OPEN",
-      "assignee": "unassigned",
+      "status": "VERIFIED",
+      "assignee": "worker-scanner",
       "verification_command": ".venv/bin/python android-client/feature-scanner/test_scanner_flow.py",
       "file": ".agent-ledger/tickets/TICK-053-feature-scanner-thermal-statemachine.md"
     },

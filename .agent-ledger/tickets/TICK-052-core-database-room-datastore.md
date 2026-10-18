@@ -3,9 +3,10 @@ ticket_id: "TICK-052"
 title: "Implement Room Database, Scan Record DAO and DataStore Preferences"
 phase: 5
 subsystem: "Subsystem G"
-status: "VERIFIED"
+status: "CLOSED"
 assignee: "worker-database"
 verification_command: ".venv/bin/python android-client/core-database/test_database_and_preferences.py"
+commit_hash: "70e1119"
 ---
 
 ### Objective
