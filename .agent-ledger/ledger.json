@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T19:59:01.590171+00:00",
+  "last_updated": "2026-10-18T20:00:12.622863+00:00",
   "total_tickets": 15,
   "tickets": {
     "TICK-010": {
@@ -118,9 +118,10 @@
       "title": "Implement Perspective Rectification & 2-Line Splitter in Kotlin",
       "phase": 4,
       "subsystem": "Subsystem F",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-android-cv",
       "verification_command": ".venv/bin/python android-client/core-alpr-engine/test_rectifier_logic.py",
+      "commit_hash": "725fbf6",
       "file": ".agent-ledger/tickets/TICK-042-perspective-rectifier-and-2line-split.md"
     },
     "TICK-043": {
@@ -128,8 +129,8 @@
       "title": "Implement Zero-Copy Direct Native Buffer Plate Detector in Kotlin",
       "phase": 4,
       "subsystem": "Subsystem F",
-      "status": "OPEN",
-      "assignee": "unassigned",
+      "status": "VERIFIED",
+      "assignee": "worker-android-detector",
       "verification_command": ".venv/bin/python android-client/core-alpr-engine/test_detector_contract.py",
       "file": ".agent-ledger/tickets/TICK-043-zero-copy-direct-buffer-detector.md"
     },
