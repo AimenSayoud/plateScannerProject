@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T19:52:46.724397+00:00",
-  "total_tickets": 9,
+  "last_updated": "2026-10-18T19:56:23.803446+00:00",
+  "total_tickets": 15,
   "tickets": {
     "TICK-010": {
       "ticket_id": "TICK-010",
@@ -96,10 +96,71 @@
       "title": "Implement Cross-Platform Golden Parity Gate",
       "phase": 3,
       "subsystem": "Subsystem D / Quality Assurance",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-qa-parity",
       "verification_command": ".venv/bin/python ml-platform/model_compiler/verify_golden_parity.py --mock-run",
+      "commit_hash": "4a0895c",
       "file": ".agent-ledger/tickets/TICK-034-golden-parity-gate.md"
+    },
+    "TICK-041": {
+      "ticket_id": "TICK-041",
+      "title": "Configure Android Client Project & Core Engine Gradle Module",
+      "phase": 4,
+      "subsystem": "Subsystem F",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python android-client/test_project_structure.py",
+      "file": ".agent-ledger/tickets/TICK-041-android-project-and-engine-gradle.md"
+    },
+    "TICK-042": {
+      "ticket_id": "TICK-042",
+      "title": "Implement Perspective Rectification & 2-Line Splitter in Kotlin",
+      "phase": 4,
+      "subsystem": "Subsystem F",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python android-client/core-alpr-engine/test_rectifier_logic.py",
+      "file": ".agent-ledger/tickets/TICK-042-perspective-rectifier-and-2line-split.md"
+    },
+    "TICK-043": {
+      "ticket_id": "TICK-043",
+      "title": "Implement Zero-Copy Direct Native Buffer Plate Detector in Kotlin",
+      "phase": 4,
+      "subsystem": "Subsystem F",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python android-client/core-alpr-engine/test_detector_contract.py",
+      "file": ".agent-ledger/tickets/TICK-043-zero-copy-direct-buffer-detector.md"
+    },
+    "TICK-044": {
+      "ticket_id": "TICK-044",
+      "title": "Implement ONNX Sequence OCR Recognizer with Dual Decoders in Kotlin",
+      "phase": 4,
+      "subsystem": "Subsystem F",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python android-client/core-alpr-engine/test_ocr_decoders.py",
+      "file": ".agent-ledger/tickets/TICK-044-onnx-ocr-recognizer-dual-decoders.md"
+    },
+    "TICK-045": {
+      "ticket_id": "TICK-045",
+      "title": "Implement Temporal Multi-Frame Tracker & Regional Syntax Validator",
+      "phase": 4,
+      "subsystem": "Subsystem F",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python android-client/core-alpr-engine/test_consensus_and_syntax.py",
+      "file": ".agent-ledger/tickets/TICK-045-temporal-tracker-and-syntax-validator.md"
+    },
+    "TICK-046": {
+      "ticket_id": "TICK-046",
+      "title": "Implement Production AlprPipelineCoordinator in Kotlin",
+      "phase": 4,
+      "subsystem": "Subsystem F",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python android-client/core-alpr-engine/test_coordinator_flow.py",
+      "file": ".agent-ledger/tickets/TICK-046-pipeline-coordinator-unification.md"
     }
   }
 }
