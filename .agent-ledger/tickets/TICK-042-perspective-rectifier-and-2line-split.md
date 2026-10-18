@@ -3,8 +3,8 @@ ticket_id: "TICK-042"
 title: "Implement Perspective Rectification & 2-Line Splitter in Kotlin"
 phase: 4
 subsystem: "Subsystem F"
-status: "OPEN"
-assignee: "unassigned"
+status: "VERIFIED"
+assignee: "worker-android-cv"
 verification_command: ".venv/bin/python android-client/core-alpr-engine/test_rectifier_logic.py"
 ---
 

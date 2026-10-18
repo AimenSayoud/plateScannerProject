@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T19:58:04.585779+00:00",
+  "last_updated": "2026-10-18T19:59:01.590171+00:00",
   "total_tickets": 15,
   "tickets": {
     "TICK-010": {
@@ -107,9 +107,10 @@
       "title": "Configure Android Client Project & Core Engine Gradle Module",
       "phase": 4,
       "subsystem": "Subsystem F",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-android-gradle",
       "verification_command": ".venv/bin/python android-client/test_project_structure.py",
+      "commit_hash": "66172b3",
       "file": ".agent-ledger/tickets/TICK-041-android-project-and-engine-gradle.md"
     },
     "TICK-042": {
@@ -117,8 +118,8 @@
       "title": "Implement Perspective Rectification & 2-Line Splitter in Kotlin",
       "phase": 4,
       "subsystem": "Subsystem F",
-      "status": "OPEN",
-      "assignee": "unassigned",
+      "status": "VERIFIED",
+      "assignee": "worker-android-cv",
       "verification_command": ".venv/bin/python android-client/core-alpr-engine/test_rectifier_logic.py",
       "file": ".agent-ledger/tickets/TICK-042-perspective-rectifier-and-2line-split.md"
     },

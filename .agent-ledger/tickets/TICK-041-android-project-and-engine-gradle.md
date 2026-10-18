@@ -3,9 +3,10 @@ ticket_id: "TICK-041"
 title: "Configure Android Client Project & Core Engine Gradle Module"
 phase: 4
 subsystem: "Subsystem F"
-status: "VERIFIED"
+status: "CLOSED"
 assignee: "worker-android-gradle"
 verification_command: ".venv/bin/python android-client/test_project_structure.py"
+commit_hash: "66172b3"
 ---
 
 ### Objective
