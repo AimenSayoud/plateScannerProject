@@ -1,0 +1,53 @@
+# OS Specific
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# ML Experiments, Checkpoints & Datasets
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.keras
+runs/
+mlruns/
+wandb/
+ml-platform/datasets/
+ml-platform/raw_data/
+ml-platform/artifacts/checkpoints/
+
+# DVC (Data Version Control)
+# Allow tracking .dvc files and dvc.yaml, but ignore cache and data directories
+.dvc/cache/
+.dvc/tmp/
+.dvc/plots/
+
+# Android & Gradle
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+.externalNativeBuild/
+.cxx/
+captures/
+*.apk
+*.aab
+
+# Note: Retain architecture PDFs, shared-specs, golden suite, and source code

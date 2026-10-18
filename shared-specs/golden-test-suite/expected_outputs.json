@@ -1,0 +1,109 @@
+{
+  "suite_version": "3.0",
+  "description": "Cross-Platform Golden Test Suite manifest for verifying numerical parity between Python training and Android Kotlin runtime.",
+  "acceptance_gates": {
+    "max_mean_keypoint_error_px": 2.2,
+    "min_exact_ocr_accuracy": 0.97,
+    "max_tensor_numerical_diff": 0.0001
+  },
+  "canonical_test_cases": [
+    {
+      "id": "golden_pl_001",
+      "image_file": "pl_kr_4829a.png",
+      "region_code": "PL",
+      "ground_truth_plate": "KR4829A",
+      "ground_truth_corners_384": [
+        [98.5, 172.0],
+        [285.5, 175.5],
+        [283.0, 218.0],
+        [96.0, 214.5]
+      ],
+      "aspect_ratio": 4.41,
+      "is_two_line": false
+    },
+    {
+      "id": "golden_fr_001",
+      "image_file": "fr_ab_123_cd.png",
+      "region_code": "FR",
+      "ground_truth_plate": "AB123CD",
+      "ground_truth_corners_384": [
+        [102.0, 165.0],
+        [282.0, 168.0],
+        [280.0, 206.0],
+        [100.0, 203.0]
+      ],
+      "aspect_ratio": 4.73,
+      "is_two_line": false
+    },
+    {
+      "id": "golden_de_001",
+      "image_file": "de_b_mw_2026.png",
+      "region_code": "DE",
+      "ground_truth_plate": "BMW2026",
+      "ground_truth_corners_384": [
+        [95.0, 160.0],
+        [289.0, 162.0],
+        [287.0, 204.0],
+        [93.0, 202.0]
+      ],
+      "aspect_ratio": 4.61,
+      "is_two_line": false
+    },
+    {
+      "id": "golden_uk_001",
+      "image_file": "uk_bd51_smr.png",
+      "region_code": "UK",
+      "ground_truth_plate": "BD51SMR",
+      "ground_truth_corners_384": [
+        [100.0, 170.0],
+        [284.0, 171.0],
+        [283.0, 211.0],
+        [99.0, 210.0]
+      ],
+      "aspect_ratio": 4.50,
+      "is_two_line": false
+    },
+    {
+      "id": "golden_dz_001",
+      "image_file": "dz_014892_124_16.png",
+      "region_code": "DZ",
+      "ground_truth_plate": "01489212416",
+      "ground_truth_corners_384": [
+        [88.0, 175.0],
+        [296.0, 178.0],
+        [294.0, 218.0],
+        [86.0, 215.0]
+      ],
+      "aspect_ratio": 5.20,
+      "is_two_line": false
+    },
+    {
+      "id": "golden_es_001",
+      "image_file": "es_2026_bcd.png",
+      "region_code": "ES",
+      "ground_truth_plate": "2026BCD",
+      "ground_truth_corners_384": [
+        [104.0, 166.0],
+        [280.0, 168.0],
+        [278.0, 206.0],
+        [102.0, 204.0]
+      ],
+      "aspect_ratio": 4.63,
+      "is_two_line": false
+    },
+    {
+      "id": "golden_us_001",
+      "image_file": "us_cal_7xyz123.png",
+      "region_code": "US",
+      "ground_truth_plate": "7XYZ123",
+      "ground_truth_corners_384": [
+        [112.0, 145.0],
+        [272.0, 148.0],
+        [270.0, 228.0],
+        [110.0, 225.0]
+      ],
+      "aspect_ratio": 2.00,
+      "is_two_line": true
+    }
+  ]
+}

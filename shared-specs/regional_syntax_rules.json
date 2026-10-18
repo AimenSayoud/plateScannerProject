@@ -1,0 +1,140 @@
+{
+  "schema_version": "3.0",
+  "description": "Single Source of Truth specification for Global Offline ALPR plate formatting, homoglyph disambiguation, and regional syntax validation.",
+  "homoglyph_maps": {
+    "to_digit": {
+      "O": "0",
+      "D": "0",
+      "Q": "0",
+      "I": "1",
+      "L": "1",
+      "Z": "2",
+      "S": "5",
+      "G": "6",
+      "B": "8"
+    },
+    "to_letter": {
+      "0": "O",
+      "1": "I",
+      "2": "Z",
+      "5": "S",
+      "6": "G",
+      "8": "B"
+    }
+  },
+  "regions": [
+    {
+      "code": "PL",
+      "name": "Poland",
+      "ocr_pack": "latin_global_base",
+      "templates": [
+        "LLDDDDD",
+        "LLLDDDDD",
+        "LLDDDDL",
+        "LLLDDDDL",
+        "LLDDDLL",
+        "LLLDDDLL"
+      ],
+      "banned_chars": ["Q"],
+      "valid_prefixes": [
+        "B", "C", "D", "E", "F", "G", "K", "L", "N", "O", "P", "R", "S", "T", "W", "Z"
+      ],
+      "regex": "^[B-Z][A-Z]{1,2}[0-9]{4,5}[A-Z]{0,2}$",
+      "description": "1st letter is Voivodeship, 2nd (and optional 3rd) are Powiat. Letter Q is forbidden. Suffix group can be numeric or mixed alphanumeric."
+    },
+    {
+      "code": "FR",
+      "name": "France (SIV)",
+      "ocr_pack": "latin_global_base",
+      "templates": [
+        "LLDDDLL"
+      ],
+      "banned_chars": ["I", "O", "U"],
+      "regex": "^[A-HJ-NP-TV-Z]{2}[0-9]{3}[A-HJ-NP-TV-Z]{2}$",
+      "description": "SIV format: 2 Letters + 3 Digits + 2 Letters. Letters I, O, U are strictly forbidden to prevent confusion with 1, 0, V."
+    },
+    {
+      "code": "IT",
+      "name": "Italy",
+      "ocr_pack": "latin_global_base",
+      "templates": [
+        "LLDDDLL"
+      ],
+      "banned_chars": ["I", "O", "Q", "U"],
+      "regex": "^[A-HJ-NPR-TV-Z]{2}[0-9]{3}[A-HJ-NPR-TV-Z]{2}$",
+      "description": "Standard Italian 1994+ format: 2 Letters + 3 Digits + 2 Letters. Letters I, O, Q, U are excluded."
+    },
+    {
+      "code": "DE",
+      "name": "Germany",
+      "ocr_pack": "latin_global_base",
+      "templates": [
+        "LDDDD",
+        "LDDDDL",
+        "LLDDD",
+        "LLDDDD",
+        "LLDDDL",
+        "LLDDDDD",
+        "LLLDDD",
+        "LLLDDDD",
+        "LLLDDDL"
+      ],
+      "optional_suffixes": ["E", "H"],
+      "regex": "^[A-Z]{1,3}[A-Z]{1,2}[0-9]{1,4}[EH]?$",
+      "description": "1-3 letters for city/district prefix, 1-2 middle letters, 1-4 digits. Trailing E (electric) or H (historic) is allowed."
+    },
+    {
+      "code": "UK",
+      "name": "United Kingdom",
+      "ocr_pack": "latin_global_base",
+      "templates": [
+        "LLDDLLL"
+      ],
+      "banned_suffix_chars": ["I", "Q", "Z"],
+      "regex": "^[A-Z]{2}[0-9]{2}[A-HJ-PR-Y]{3}$",
+      "description": "Current UK format: 2 DVLA area letters + 2 age identifier digits + 3 random letters. Letters I, Q, Z are banned in 3-letter suffix."
+    },
+    {
+      "code": "DZ",
+      "name": "Algeria",
+      "ocr_pack": "latin_global_base",
+      "templates": [
+        "DDDDDDDDDD",
+        "DDDDDDDDDDD"
+      ],
+      "is_pure_digits": true,
+      "suffix_range": {
+        "start_offset_from_end": 2,
+        "min": 1,
+        "max": 58
+      },
+      "regex": "^[0-9]{5,6}[0-9]{3}(0[1-9]|[1-4][0-9]|5[0-8])$",
+      "description": "Purely numeric: 5-6 digit serial + 3-digit vehicle type/year code + 2-digit Wilaya code (01-58). All letters are mapped to numeric homoglyphs."
+    },
+    {
+      "code": "ES",
+      "name": "Spain",
+      "ocr_pack": "latin_global_base",
+      "templates": [
+        "DDDDLLL"
+      ],
+      "banned_chars": ["A", "E", "I", "O", "U", "Q"],
+      "regex": "^[0-9]{4}[BCDFGHJKLMNPRSTVWXYZ]{3}$",
+      "description": "Post-2000 national format: 4 digits + 3 consonants. All vowels (A, E, I, O, U) and Q are excluded."
+    },
+    {
+      "code": "US",
+      "name": "United States (General)",
+      "ocr_pack": "latin_global_base",
+      "templates": [
+        "LLLDDDD",
+        "DLLLDDD",
+        "DDDLLLL",
+        "LLLDDD",
+        "DDDLLL"
+      ],
+      "regex": "^[A-Z0-9]{5,7}$",
+      "description": "Standard state passenger plate configurations: typically 6 to 7 alphanumeric characters."
+    }
+  ]
+}
