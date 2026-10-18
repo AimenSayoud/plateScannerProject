@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T18:08:41.703863+00:00",
-  "total_tickets": 5,
+  "last_updated": "2026-10-18T19:47:14.559951+00:00",
+  "total_tickets": 9,
   "tickets": {
     "TICK-010": {
       "ticket_id": "TICK-010",
@@ -52,10 +52,51 @@
       "title": "Configure DVC Pipeline DAG & Dataset Integrity Validator",
       "phase": 2,
       "subsystem": "Subsystem A / MLOps",
-      "status": "VERIFIED",
+      "status": "CLOSED",
       "assignee": "worker-mlops",
       "verification_command": ".venv/bin/python ml-platform/data_engineering/validate_dataset_integrity.py --test",
+      "commit_hash": "138ab9f",
       "file": ".agent-ledger/tickets/TICK-024-dvc-pipeline-and-data-integrity.md"
+    },
+    "TICK-031": {
+      "ticket_id": "TICK-031",
+      "title": "Configure Stage 1 YOLO11n-pose Detector Training Lab",
+      "phase": 3,
+      "subsystem": "Subsystem C",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python ml-platform/training/test_detector_pipeline.py",
+      "file": ".agent-ledger/tickets/TICK-031-stage1-detector-training.md"
+    },
+    "TICK-032": {
+      "ticket_id": "TICK-032",
+      "title": "Implement Stage 2 Two-Phase Curriculum Sequence OCR Trainer",
+      "phase": 3,
+      "subsystem": "Subsystem C",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python ml-platform/training/test_ocr_pipeline.py",
+      "file": ".agent-ledger/tickets/TICK-032-stage2-curriculum-ocr-training.md"
+    },
+    "TICK-033": {
+      "ticket_id": "TICK-033",
+      "title": "Build Model Compilation, Mixed-Precision Quantization & ORT Factory",
+      "phase": 3,
+      "subsystem": "Subsystem D",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python ml-platform/model_compiler/test_compiler.py",
+      "file": ".agent-ledger/tickets/TICK-033-model-compilation-and-quantization.md"
+    },
+    "TICK-034": {
+      "ticket_id": "TICK-034",
+      "title": "Implement Cross-Platform Golden Parity Gate",
+      "phase": 3,
+      "subsystem": "Subsystem D / Quality Assurance",
+      "status": "OPEN",
+      "assignee": "unassigned",
+      "verification_command": ".venv/bin/python ml-platform/model_compiler/verify_golden_parity.py --mock-run",
+      "file": ".agent-ledger/tickets/TICK-034-golden-parity-gate.md"
     }
   }
 }
