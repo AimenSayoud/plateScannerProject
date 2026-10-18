@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-18T19:47:14.559951+00:00",
+  "last_updated": "2026-10-18T19:48:46.535646+00:00",
   "total_tickets": 9,
   "tickets": {
     "TICK-010": {
@@ -63,8 +63,8 @@
       "title": "Configure Stage 1 YOLO11n-pose Detector Training Lab",
       "phase": 3,
       "subsystem": "Subsystem C",
-      "status": "OPEN",
-      "assignee": "unassigned",
+      "status": "VERIFIED",
+      "assignee": "worker-ml-detector",
       "verification_command": ".venv/bin/python ml-platform/training/test_detector_pipeline.py",
       "file": ".agent-ledger/tickets/TICK-031-stage1-detector-training.md"
     },

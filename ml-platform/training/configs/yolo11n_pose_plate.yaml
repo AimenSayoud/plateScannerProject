@@ -1,0 +1,48 @@
+# yolo11n_pose_plate.yaml
+# Ultralytics YOLO11n-pose Configuration for Global License Plate 4-Corner Detection
+# Target Resolution: 384x384 (Matches CameraX Guided Viewfinder ROI)
+
+# Dataset paths
+path: ../datasets/detector_pose
+train: images/train
+val: images/val
+test: images/test
+
+# Classes
+names:
+  0: license_plate
+
+# 4 Keypoint Coordinates: Top-Left, Top-Right, Bottom-Right, Bottom-Left
+# Format: [num_keypoints, dimensions] where dimensions is 3 (x, y, visibility)
+kpt_shape: [4, 3]
+
+# Flip index mapping for horizontal flips: [TR, TL, BL, BR]
+# If horizontal flip is enabled, KP 0 (TL) swaps with KP 1 (TR), and KP 3 (BL) swaps with KP 2 (BR)
+flip_idx: [1, 0, 3, 2]
+
+# Training Hyperparameters
+training_hyperparameters:
+  epochs: 120
+  batch: 64
+  imgsz: 384
+  optimizer: AdamW
+  lr0: 0.001
+  lrf: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 3.0
+
+  # Domain-specific augmentation rules
+  fliplr: 0.0            # Disable horizontal flip to strictly prevent clockwise homography corruption
+  flipud: 0.0            # Vehicle plates are never upside-down
+  degrees: 15.0          # Outdoor camera skew rotation (+-15 degrees)
+  perspective: 0.0005    # Realistic camera angle perspective tilt
+  scale: 0.5             # Multi-scale: recognizes plates from 10% to 60% of viewfinder ROI
+  mosaic: 0.8            # Mosaic augmentation for multi-vehicle scenes
+  mixup: 0.1
+
+  # Loss function gain weights
+  # Raised pose gain to 14.0 (vs default 12.0) for sub-pixel 4-corner homography accuracy
+  pose: 14.0
+  box: 7.5
+  cls: 0.5
+  kpt_radius: 3

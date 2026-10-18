@@ -3,8 +3,8 @@ ticket_id: "TICK-031"
 title: "Configure Stage 1 YOLO11n-pose Detector Training Lab"
 phase: 3
 subsystem: "Subsystem C"
-status: "OPEN"
-assignee: "unassigned"
+status: "VERIFIED"
+assignee: "worker-ml-detector"
 verification_command: ".venv/bin/python ml-platform/training/test_detector_pipeline.py"
 ---
 
