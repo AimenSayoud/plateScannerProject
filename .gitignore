@@ -31,6 +31,7 @@ wandb/
 ml-platform/datasets/
 ml-platform/raw_data/
 ml-platform/artifacts/checkpoints/
+ml-platform/synthetic_factory/sample_outputs/
 
 # DVC (Data Version Control)
 # Allow tracking .dvc files and dvc.yaml, but ignore cache and data directories
