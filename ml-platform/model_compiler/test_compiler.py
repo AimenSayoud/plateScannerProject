@@ -12,6 +12,11 @@ from model_compiler.quantize_mixed_precision import audit_model_weight_budget, q
 MODELS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "artifacts", "models")
 OCR_FP32 = os.path.join(MODELS, "plate_ocr_dz.onnx")
 
+pytestmark = pytest.mark.skipif(
+    not os.path.exists(OCR_FP32),
+    reason="Trained ONNX weights are withheld from the public repo pending dataset licence confirmation",
+)
+
 
 def _run(path, x):
     return ort.InferenceSession(path, providers=["CPUExecutionProvider"]).run(["plate"], {"input": x})[0]

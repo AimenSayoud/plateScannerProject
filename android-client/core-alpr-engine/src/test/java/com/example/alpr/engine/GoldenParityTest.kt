@@ -8,6 +8,7 @@ import com.example.alpr.engine.runtime.OrtSessionFactory
 import org.json.JSONObject
 import org.junit.AfterClass
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.BeforeClass
 import org.junit.Test
 import org.opencv.core.Mat
@@ -45,6 +46,9 @@ class GoldenParityTest {
             val sessions = OrtSessionFactory(env, intraOpThreads = 1)
             val det = manifest.getJSONObject("detector")
             val rec = manifest.getJSONObject("ocr")
+            val detFile = File(modelsDir, det.getString("file"))
+            val recFile = File(modelsDir, rec.getString("file"))
+            assumeTrue("Trained ONNX weights withheld from public repo", detFile.exists() && recFile.exists())
             for (role in listOf("detector", "ocr")) {
                 val goldenSha = expected.getJSONObject("models").getJSONObject(role).getString("sha256")
                 check(goldenSha == manifest.getJSONObject(role).getString("sha256")) {
@@ -61,8 +65,8 @@ class GoldenParityTest {
         @AfterClass
         @JvmStatic
         fun close() {
-            detector.close()
-            ocr.close()
+            if (::detector.isInitialized) detector.close()
+            if (::ocr.isInitialized) ocr.close()
         }
     }
 

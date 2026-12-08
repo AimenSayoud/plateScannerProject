@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "plateScanner: Offline Edge ALPR & Cross-Language Parity Pipeline for Algerian Licence Plates"
+message: "If you reference this software architecture or plate specification, please cite it as below."
+type: software
+authors:
+  - family-names: Sayoud
+    given-names: Aimen
+repository-code: "https://github.com/AimenSayoud/plateScannerProject"
+url: "https://aimensayoud.github.io/plateScannerProject/"
+license: MIT
+keywords:
+  - alpr
+  - computer-vision
+  - ocr
+  - onnx-runtime
+  - kotlin
+  - android
+  - edge-ai
+  - python

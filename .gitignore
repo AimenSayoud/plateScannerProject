@@ -59,3 +59,7 @@ keystore.properties
 # Regenerable training outputs (dvc repro); only shipped models are committed
 ml-platform/artifacts/*.log
 ml-platform/artifacts/models/plate_detector.onnx
+
+# Withheld trained model weights
+*.onnx
+*.tflite

@@ -1,5 +1,14 @@
 # plateScanner
 
+[![CI](https://github.com/AimenSayoud/plateScannerProject/actions/workflows/ci.yml/badge.svg)](https://github.com/AimenSayoud/plateScannerProject/actions/workflows/ci.yml)
+[![Interactive Showcase](https://img.shields.io/badge/Live-Interactive%20Showcase-d97706.svg)](https://aimensayoud.github.io/plateScannerProject/)
+[![Licence: MIT (code)](https://img.shields.io/badge/Licence-MIT%20(code)-blue.svg)](LICENSE)
+[![Android: 100% Offline](https://img.shields.io/badge/Android-100%25%20Offline-brightgreen.svg)](PRIVACY.md)
+
+> **Interactive Project Website:** [aimensayoud.github.io/plateScannerProject](https://aimensayoud.github.io/plateScannerProject/) — test the Algerian plate Schema v4 validator, homoglyph auto-corrector, and system architecture directly in your browser.
+
+> **Public source release note:** Trained `.onnx` model weights and raw third-party photos are intentionally withheld from this public repository pending LPA dataset licence confirmation and AGPL-3.0 detector review (see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)). All source code, synthetic golden scenes, contracts, evaluation JSONs, and CI test suites are included.
+
 Offline Android app that reads **Algerian licence plates** from the live camera and from photos.
 Everything runs on the phone: a 4-corner plate detector, perspective rectification, a digits-only
 OCR model trained on Algerian plates, multi-frame voting and the Algerian plate rules. The app has

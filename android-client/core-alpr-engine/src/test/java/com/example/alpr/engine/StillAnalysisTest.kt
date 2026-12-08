@@ -5,6 +5,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.opencv.core.Mat
 import org.opencv.core.Point
@@ -22,9 +23,12 @@ class StillAnalysisTest {
         val models = JSONObject(File(modelsDir, "manifest.json").readText()).getJSONObject("models")
         val det = models.getJSONObject("detector")
         val ocr = models.getJSONObject("ocr")
+        val detFile = File(modelsDir, det.getString("file"))
+        val ocrFile = File(modelsDir, ocr.getString("file"))
+        assumeTrue("Trained ONNX weights withheld from public repo", detFile.exists() && ocrFile.exists())
         return AlprEngineFactory.create(
-            File(modelsDir, det.getString("file")).readBytes(), det.getJSONObject("contract"),
-            File(modelsDir, ocr.getString("file")).readBytes(), ocr.getJSONObject("contract"),
+            detFile.readBytes(), det.getJSONObject("contract"),
+            ocrFile.readBytes(), ocr.getJSONObject("contract"),
             SharedSpecs.read("regional_syntax_rules.json"), intraOpThreads = 1
         )
     }
