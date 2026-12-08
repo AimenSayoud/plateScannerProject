@@ -17,6 +17,12 @@ export const PROJECT: ProjectConfig = {
   ciRunUrl: 'https://github.com/AimenSayoud/plateScannerProject/actions',
   licenseLabel: 'MIT License (source code; see THIRD_PARTY_LICENSES.md)',
   hasCitation: true,
+  heroMedia: {
+    src: '/screenshots/dz-golden-sample.png',
+    alt: 'plateScannerProject 4-corner pose detection and INT8 ONNX OCR on Algerian licence plate',
+    caption: 'Offline edge ALPR: 4-corner pose warp & INT8 ONNX OCR (95.0% unseen exact match)',
+    meta: 'Edge CV · ≤0.00012 px parity',
+  },
   theme: {
     accentLight: '#b45309',
     accentDark: '#f59e0b',
