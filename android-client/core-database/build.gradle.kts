@@ -1,37 +1,33 @@
+// Room scan history and DataStore preferences
+
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
 }
 
 android {
     namespace = "com.example.alpr.database"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
     }
 
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
+    lint {
+        lintConfig = rootProject.file("lint.xml")
+        warningsAsErrors = true
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+ksp {
+    // Exported schemas are committed so each version bump needs an explicit Migration
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
@@ -40,12 +36,13 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     // Room Database
-    implementation(libs.androidx.room.runtime)
+    api(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
     // DataStore Preferences
-    implementation(libs.androidx.datastore.preferences)
+    api(libs.androidx.datastore.preferences)
 
     testImplementation(libs.junit)
+    testImplementation(libs.org.json)
 }

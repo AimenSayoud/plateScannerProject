@@ -27,7 +27,8 @@ class ThermalStateMachine(
     var currentState: ScannerState = ScannerState.IDLE_WATCH
         private set
 
-    private var lastProcessedTimestampMs: Long = 0L
+    /** Null until the first frame is evaluated. */
+    private var lastProcessedTimestampMs: Long? = null
     private var lockTimestampMs: Long = 0L
     private var consecutiveMisses: Int = 0
 
@@ -47,10 +48,10 @@ class ThermalStateMachine(
                 }
             }
             ScannerState.IDLE_WATCH -> {
-                lastProcessedTimestampMs == 0L || (nowMs - lastProcessedTimestampMs >= idleIntervalMs)
+                lastProcessedTimestampMs.let { it == null || nowMs - it >= idleIntervalMs }
             }
             ScannerState.ACTIVE_BURST -> {
-                nowMs - lastProcessedTimestampMs >= burstIntervalMs
+                lastProcessedTimestampMs.let { it == null || nowMs - it >= burstIntervalMs }
             }
         }
     }
@@ -95,7 +96,7 @@ class ThermalStateMachine(
     @Synchronized
     fun reset() {
         currentState = ScannerState.IDLE_WATCH
-        lastProcessedTimestampMs = 0L
+        lastProcessedTimestampMs = null
         lockTimestampMs = 0L
         consecutiveMisses = 0
     }

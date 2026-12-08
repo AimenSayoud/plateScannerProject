@@ -1,83 +1,45 @@
-"""
-test_compiler.py
-Automated evaluation harness for Model Compilation, Mixed-Precision Quantization & ORT Factory.
-"""
+"""Real conversions on the shipped OCR model: no placeholders, outputs compared numerically."""
 
 import os
-import sys
-import onnx
+
+import numpy as np
+import onnxruntime as ort
 import pytest
 
-sys.path.insert(0, os.path.dirname(__file__))
-from export_and_simplify_onnx import build_canonical_detector_onnx, build_canonical_ocr_onnx, ARTIFACTS_MODELS_DIR
-from quantize_mixed_precision import quantize_model_to_fp16, audit_model_weight_budget
-from compile_to_ort import compile_onnx_to_ort
+from model_compiler.export_and_simplify_onnx import describe_contract
+from model_compiler.quantize_mixed_precision import audit_model_weight_budget, quantize_ocr_dynamic_int8
+
+MODELS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "artifacts", "models")
+OCR_FP32 = os.path.join(MODELS, "plate_ocr_dz.onnx")
 
 
-def test_model_compilation_and_quantization_pipeline():
-    print("\n--> Testing Model Compilation & Quantization Factory...")
-    os.makedirs(ARTIFACTS_MODELS_DIR, exist_ok=True)
-
-    det_path = os.path.join(ARTIFACTS_MODELS_DIR, "plate_detector_yolo11n_pose.onnx")
-    ocr_path = os.path.join(ARTIFACTS_MODELS_DIR, "plate_ocr_cct_xs_global.onnx")
-
-    # 1. Build canonical models
-    build_canonical_detector_onnx(det_path, embedded_nms=True)
-    build_canonical_ocr_onnx(ocr_path, max_slots=9, vocab_size=37)
-
-    assert os.path.exists(det_path), "Failed to produce detector ONNX"
-    assert os.path.exists(ocr_path), "Failed to produce OCR ONNX"
-
-    # 2. Inspect ONNX graphs
-    det_model = onnx.load(det_path)
-    ocr_model = onnx.load(ocr_path)
-    onnx.checker.check_model(det_model)
-    onnx.checker.check_model(ocr_model)
-
-    # Check detector tensor shapes
-    det_in = det_model.graph.input[0]
-    assert det_in.name == "images"
-    assert [d.dim_value for d in det_in.type.tensor_type.shape.dim] == [1, 3, 384, 384]
-
-    det_out = det_model.graph.output[0]
-    assert det_out.name == "output0"
-    assert [d.dim_value for d in det_out.type.tensor_type.shape.dim] == [1, 10, 18]
-
-    # Check OCR tensor shapes
-    ocr_in = ocr_model.graph.input[0]
-    assert ocr_in.name == "x"
-    assert [d.dim_value for d in ocr_in.type.tensor_type.shape.dim] == [1, 3, 64, 160]
-
-    ocr_out = ocr_model.graph.output[0]
-    assert ocr_out.name == "softmax_0.tmp_0"
-    assert [d.dim_value for d in ocr_out.type.tensor_type.shape.dim] == [1, 9, 37]
-
-    print("    [PASS] Canonical ONNX models and tensor contracts verified.")
-
-    # 3. Test Quantization
-    det_fp16 = os.path.join(ARTIFACTS_MODELS_DIR, "plate_detector_yolo11n_pose_fp16.onnx")
-    ocr_int8 = os.path.join(ARTIFACTS_MODELS_DIR, "plate_ocr_cct_xs_global_int8.onnx")
-    quantize_model_to_fp16(det_path, det_fp16)
-    quantize_model_to_fp16(ocr_path, ocr_int8)
-
-    models_dict = {
-        "Detector (FP16)": det_fp16,
-        "OCR (INT8/FP16)": ocr_int8
-    }
-    audit_model_weight_budget(models_dict, max_total_mb=8.0)
-    print("    [PASS] Mixed-precision quantization and weight budget (<= 8.0 MB) verified.")
-
-    # 4. Test ORT Compilation
-    det_ort = os.path.join(ARTIFACTS_MODELS_DIR, "plate_detector_yolo11n_pose.ort")
-    ocr_ort = os.path.join(ARTIFACTS_MODELS_DIR, "plate_ocr_cct_xs_global.ort")
-    compile_onnx_to_ort(det_path, det_ort)
-    compile_onnx_to_ort(ocr_path, ocr_ort)
-
-    assert os.path.exists(det_ort), "Failed to produce detector .ort file"
-    assert os.path.exists(ocr_ort), "Failed to produce OCR .ort file"
-    print("    [PASS] ORT flatbuffer compilation verified.")
+def _run(path, x):
+    return ort.InferenceSession(path, providers=["CPUExecutionProvider"]).run(["plate"], {"input": x})[0]
 
 
-if __name__ == "__main__":
-    test_model_compilation_and_quantization_pipeline()
-    print("\n[SUCCESS] Model Compilation Factory passed 100% of tests!")
+@pytest.fixture(scope="module")
+def sample():
+    return np.random.default_rng(0).integers(0, 255, (1, 64, 192, 3), dtype=np.uint8)
+
+
+def test_describe_contract_reads_real_graph():
+    c = describe_contract(OCR_FP32)
+    assert c["inputs"][0]["shape"][1:] == [64, 192, 3]
+    assert {o["name"] for o in c["outputs"]} == {"plate"}
+    assert c["num_parameters"] > 100_000
+
+
+def test_int8_quantization_shrinks_and_stays_close(tmp_path, sample):
+    out = str(tmp_path / "ocr_int8.onnx")
+    quantize_ocr_dynamic_int8(OCR_FP32, out)
+    assert os.path.getsize(out) < 0.5 * os.path.getsize(OCR_FP32)
+    fp32, int8 = _run(OCR_FP32, sample), _run(out, sample)
+    assert int8.shape == fp32.shape
+    assert np.abs(int8 - fp32).max() < 0.2  # probabilities; accuracy is measured by eval_ocr.py
+
+
+def test_weight_budget_fails_when_exceeded():
+    with pytest.raises(ValueError):
+        audit_model_weight_budget({"ocr": OCR_FP32}, max_total_mb=1.0)
+    with pytest.raises(FileNotFoundError):
+        audit_model_weight_budget({"missing": "/nonexistent.onnx"})

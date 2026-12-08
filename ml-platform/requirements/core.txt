@@ -1,0 +1,15 @@
+# Core ML-platform runtime: specs, synthetic data, ONNX export/inference, parity gate.
+# onnxruntime 1.23.2 is the last release with macOS x86_64 wheels; it is pinned everywhere
+# so the Python reference pipeline behaves identically on dev machines and CI.
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+pillow==13.0.0
+pyyaml==6.0.3
+jsonschema==4.26.0
+pytest==9.1.1
+onnx==1.23.2
+onnxruntime==1.23.2
+onnxconverter-common==1.16.0
+albumentations==2.0.8
+fast-plate-ocr==1.1.0
+dvc==3.67.1

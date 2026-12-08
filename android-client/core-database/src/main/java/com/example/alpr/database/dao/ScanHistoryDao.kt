@@ -3,19 +3,14 @@ package com.example.alpr.database.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.alpr.database.entity.ScanRecordEntity
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Data Access Object for ALPR scan history.
- * Provides reactive Kotlin Coroutines Flow streams for UI observation.
- */
 @Dao
 interface ScanHistoryDao {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert
     suspend fun insertScan(record: ScanRecordEntity): Long
 
     @Query("SELECT * FROM scan_records ORDER BY timestamp DESC")
@@ -24,17 +19,22 @@ interface ScanHistoryDao {
     @Query("SELECT * FROM scan_records WHERE plate_number LIKE '%' || :query || '%' ORDER BY timestamp DESC")
     fun searchScans(query: String): Flow<List<ScanRecordEntity>>
 
-    @Query("SELECT * FROM scan_records WHERE id = :id LIMIT 1")
-    suspend fun getScanById(id: Long): ScanRecordEntity?
+    /** Most recent record of [plate] at or after [sinceMs]; used to suppress duplicate saves. */
+    @Query("SELECT * FROM scan_records WHERE plate_number = :plate AND timestamp >= :sinceMs ORDER BY timestamp DESC LIMIT 1")
+    suspend fun findRecent(plate: String, sinceMs: Long): ScanRecordEntity?
 
-    @Query("SELECT COUNT(*) FROM scan_records")
-    fun getScanCount(): Flow<Int>
+    /** Records older than [cutoffMs], so their crop files can be deleted with them. */
+    @Query("SELECT * FROM scan_records WHERE timestamp < :cutoffMs")
+    suspend fun findOlderThan(cutoffMs: Long): List<ScanRecordEntity>
+
+    @Query("DELETE FROM scan_records WHERE timestamp < :cutoffMs")
+    suspend fun deleteOlderThan(cutoffMs: Long): Int
+
+    @Query("SELECT * FROM scan_records")
+    suspend fun getAllOnce(): List<ScanRecordEntity>
 
     @Delete
     suspend fun deleteScan(record: ScanRecordEntity)
-
-    @Query("DELETE FROM scan_records WHERE id = :id")
-    suspend fun deleteScanById(id: Long)
 
     @Query("DELETE FROM scan_records")
     suspend fun clearAll()

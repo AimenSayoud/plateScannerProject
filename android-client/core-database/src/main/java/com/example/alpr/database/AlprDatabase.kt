@@ -8,13 +8,10 @@ import com.example.alpr.database.dao.ScanHistoryDao
 import com.example.alpr.database.entity.ScanRecordEntity
 
 /**
- * Embedded offline Room Database for ALPR history.
+ * Offline scan history. Schemas are exported to core-database/schemas so every future version
+ * change needs an explicit, tested Migration; there is no destructive fallback.
  */
-@Database(
-    entities = [ScanRecordEntity::class],
-    version = 1,
-    exportSchema = false
-)
+@Database(entities = [ScanRecordEntity::class], version = 1, exportSchema = true)
 abstract class AlprDatabase : RoomDatabase() {
 
     abstract fun scanHistoryDao(): ScanHistoryDao
@@ -22,21 +19,7 @@ abstract class AlprDatabase : RoomDatabase() {
     companion object {
         const val DATABASE_NAME = "alpr_offline.db"
 
-        @Volatile
-        private var INSTANCE: AlprDatabase? = null
-
-        fun getInstance(context: Context): AlprDatabase {
-            return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    AlprDatabase::class.java,
-                    DATABASE_NAME
-                )
-                    .fallbackToDestructiveMigration()
-                    .build()
-                INSTANCE = instance
-                instance
-            }
-        }
+        fun build(context: Context): AlprDatabase =
+            Room.databaseBuilder(context.applicationContext, AlprDatabase::class.java, DATABASE_NAME).build()
     }
 }

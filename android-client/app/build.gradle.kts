@@ -1,29 +1,45 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
 }
 
+// Release signing comes from keystore.properties (never committed). Without it,
+// release builds are produced unsigned and cannot be installed or published.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
 android {
     namespace = "com.example.alpr"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.example.alpr"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        vectorDrawables {
-            useSupportLibrary = true
-        }
 
         ndk {
             abiFilters += listOf("arm64-v8a")
+        }
+    }
+
+    signingConfigs {
+        if (keystoreProperties.isNotEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
         }
     }
 
@@ -35,21 +51,25 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug") // Default debug key for dev builds
+            signingConfig = signingConfigs.findByName("release")
         }
         debug {
-            isMinifyEnabled = false
             applicationIdSuffix = ".debug"
+            ndk {
+                // Emulators on CI runners are x86_64
+                abiFilters += listOf("x86_64")
+            }
         }
+    }
+
+    lint {
+        lintConfig = rootProject.file("lint.xml")
+        warningsAsErrors = true
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
     }
 
     buildFeatures {
@@ -60,14 +80,60 @@ android {
         resources {
             excludes += listOf("/META-INF/{AL2.0,LGPL2.1}")
         }
-        jniLibs {
-            useLegacyPackaging = true
-            keepDebugSymbols += listOf("**/*.so")
-        }
     }
 
-    aaptOptions {
+    androidResources {
         noCompress += listOf("onnx", "ort")
+    }
+}
+
+/**
+ * Copies the single-source-of-truth files into the app's generated assets so the APK can never
+ * carry a stale copy: the syntax rules from shared-specs/, and from ml-platform/artifacts/models
+ * the manifest plus exactly the model files it lists (nothing else in that folder ships).
+ */
+abstract class SyncSharedAssetsTask : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val syntaxRules: RegularFileProperty
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val modelsDir: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun sync() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        out.mkdirs()
+        syntaxRules.get().asFile.copyTo(File(out, "regional_syntax_rules.json"))
+
+        val models = modelsDir.get().asFile
+        val manifest = File(models, "manifest.json")
+        if (!manifest.exists()) throw GradleException("Missing $manifest: build the models first (ml-platform: dvc repro)")
+        manifest.copyTo(File(out, manifest.name))
+        @Suppress("UNCHECKED_CAST")
+        val entries = (groovy.json.JsonSlurper().parse(manifest) as Map<String, Any>)["models"] as Map<String, Map<String, Any>>
+        for ((role, entry) in entries) {
+            val file = File(models, entry.getValue("file") as String)
+            if (!file.exists()) throw GradleException("Manifest entry '$role' points at missing ${file.name}")
+            file.copyTo(File(out, file.name))
+        }
+    }
+}
+
+val repoRoot = rootProject.layout.projectDirectory.dir("..")
+val syncSharedAssets = tasks.register<SyncSharedAssetsTask>("syncSharedAssets") {
+    syntaxRules.set(repoRoot.file("shared-specs/regional_syntax_rules.json"))
+    modelsDir.set(repoRoot.dir("ml-platform/artifacts/models"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(syncSharedAssets, SyncSharedAssetsTask::outputDir)
     }
 }
 
@@ -99,10 +165,7 @@ dependencies {
     // Hilt Dependency Injection
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-
-    // ONNX Runtime & OpenCV
-    implementation(libs.onnxruntime.android)
-    implementation(libs.opencv.android)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

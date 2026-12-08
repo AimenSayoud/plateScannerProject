@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "models": {
+    "detector": {
+      "file": "plate_detector_dz.onnx",
+      "sha256": "56ef2624f635e4668941c7b20317a3da493c179500ffbdbd3ac0e84aa452bec8",
+      "bytes": 10881080,
+      "quality": "candidate",
+      "license": "AGPL-3.0 License (https://ultralytics.com/license)",
+      "source": "Ultralytics 8.4.184 YOLO pose, Ultralytics YOLO11n-pose model trained on /content/dzdet/data.yaml",
+      "contract": {
+        "input_name": "images",
+        "input_size": 384,
+        "pad_value": 114,
+        "max_detections": 300,
+        "num_keypoints": 4,
+        "output_name": "output0"
+      },
+      "evaluation": {
+        "pose_mAP50_95": 0.5126812194919428,
+        "pose_mAP50": 0.5133749450837715,
+        "box_mAP50_95": 0.8272194848039133,
+        "dataset": "datasets/detector_dz: LPA public sample (2,381 real photos) + Roboflow algeria-france v1 Algerian subset (988 photos, CC BY 4.0); corners refined where trustworthy, else box-only; + 2,000 synthetic DZ scenes. Run 2: 100 epochs T4 from run 1. FP32 (FP16 rounding broke the 0.01 px Kotlin parity tolerance)",
+        "corner_accuracy": {
+          "real": {
+            "dataset": "real: datasets/detector_dz/images/val/lpa_*",
+            "results": [
+              {
+                "model": "plate_detector_dz.onnx",
+                "images": 236,
+                "hit_rate": 0.9788135593220338,
+                "corners_labelled_hits": 55,
+                "mean_corner_error_px": 4.9,
+                "p95_corner_error_px": 9.03,
+                "mean_corner_error_pct_width": 2.8,
+                "p95_corner_error_pct_width": 5.72
+              }
+            ]
+          },
+          "synthetic": {
+            "dataset": "synthetic scenes seed=777 region=DZ (not used in training)",
+            "results": [
+              {
+                "model": "plate_detector_dz.onnx",
+                "scenes": 200,
+                "detection_rate": 1.0,
+                "mean_corner_error_px": 2.739459163546562,
+                "p95_corner_error_px": 5.242148828506469
+              }
+            ]
+          }
+        }
+      }
+    },
+    "ocr": {
+      "file": "plate_ocr_dz_int8.onnx",
+      "sha256": "0d62c4eba795901f36828c71a2fab0b36229d6db2da7eaea315188e7b51322e4",
+      "bytes": 1020088,
+      "quality": "candidate",
+      "license": "MIT (fast-plate-ocr)",
+      "source": "fast-plate-ocr cct-xs-v2-global fine-tuned on Algerian plates (LPA real crops, Roboflow pseudo-labels, 20k synthetic DZ), 64x192, 12 slots, digits only, dynamic INT8",
+      "contract": {
+        "input_name": "input",
+        "layout": "NHWC",
+        "dtype": "UINT8",
+        "height": 64,
+        "width": 192,
+        "channels": 3,
+        "color": "rgb",
+        "resize": "plain",
+        "decoder": "FIXED_SLOT",
+        "output_name": "plate",
+        "max_slots": 12,
+        "alphabet": "0123456789_",
+        "pad_char": "_",
+        "region_output_name": null,
+        "regions": []
+      },
+      "evaluation": {
+        "dataset": "real crops: datasets/ocr_dz/test.csv",
+        "results": {
+          "fp32": {
+            "exact": 0.954337899543379,
+            "n": 219,
+            "by_length": {
+              "10": "149/157",
+              "11": "60/62"
+            }
+          },
+          "int8": {
+            "exact": 0.9497716894977168,
+            "n": 219,
+            "by_length": {
+              "10": "148/157",
+              "11": "60/62"
+            }
+          }
+        },
+        "int8_drop_points": 0.46,
+        "shipped": "plate_ocr_dz_int8.onnx"
+      }
+    }
+  }
+}

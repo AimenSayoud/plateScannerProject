@@ -1,37 +1,86 @@
-# dvc.yaml
-# Reproducible 4-Stage Data and Training Pipeline DAG for Global Offline ALPR
+# Reproducible model pipeline. Run from ml-platform/:  dvc repro
+# Model files stay in git (cache: false) until a DVC remote is configured (docs/history/REMEDIATION_PLAN.md F7).
 stages:
-  prepare_detector_data:
-    cmd: python data_engineering/ingest_public_datasets.py --output datasets/detector_pose
+  synth_detector_data:
+    cmd: python training/make_synthetic_detector_dataset.py --out datasets/detector_synth --train 1000 --val 200 --seed 0
     deps:
-      - data_engineering/ingest_public_datasets.py
-      - data_engineering/auto_label_4corners_teacher.py
-    outs:
-      - datasets/detector_pose
-
-  generate_synthetic_ocr:
-    cmd: python synthetic_factory/renderer.py --specs ../shared-specs/regional_syntax_rules.json --count 150000
-    deps:
-      - synthetic_factory/renderer.py
-      - synthetic_factory/augmentor.py
+      - training/make_synthetic_detector_dataset.py
+      - alpr_ml/synth
       - ../shared-specs/regional_syntax_rules.json
     outs:
-      - datasets/ocr_crops/synthetic_train
+      - datasets/detector_synth
 
-  train_stage1_detector:
-    cmd: python training/train_detector.py --config training/configs/yolo11n_pose_plate.yaml
+  train_detector:
+    cmd: python training/train_detector.py --data datasets/detector_synth --profile smoke --device cpu --name detector_smoke --export-to artifacts/models/plate_detector.onnx
     deps:
-      - datasets/detector_pose
       - training/train_detector.py
-      - training/configs/yolo11n_pose_plate.yaml
+      - training/configs/detector.yaml
+      - datasets/detector_synth
     outs:
-      - artifacts/models/plate_detector_yolo11n_pose.onnx
+      - artifacts/models/plate_detector.onnx:
+          cache: false
+      - artifacts/runs/detector_smoke/summary.json:
+          cache: false
 
-  train_stage2_ocr:
-    cmd: python training/train_ocr.py --config training/configs/cct_xs_v2_global.yaml
+  fetch_ocr:
+    cmd: python training/fetch_pretrained_ocr.py --model cct-xs-v2-global-model
     deps:
-      - datasets/ocr_crops/synthetic_train
-      - training/train_ocr.py
-      - training/configs/cct_xs_v2_global.yaml
+      - training/fetch_pretrained_ocr.py
     outs:
-      - artifacts/models/plate_ocr_cct_xs_global.onnx
+      - artifacts/models/plate_ocr.onnx:
+          cache: false
+      - artifacts/models/plate_ocr_contract.json:
+          cache: false
+
+  # Algerian models. Training runs on a Colab T4 (jobs/run_dz_training.sh) from the packs built by
+  # data_engineering/build_{detector,ocr}_pack_dz.py; these stages register its downloaded outputs.
+  register_ocr_dz:
+    cmd: python training/register_ocr_model.py --onnx artifacts/runs/ocr_dz/out/plate_ocr_dz_w192.onnx --plate-config artifacts/runs/ocr_dz/out/plate_ocr_dz_w192_plate_config.yaml --name plate_ocr_dz --eval-csv datasets/ocr_dz/test.csv
+    deps:
+      - training/register_ocr_model.py
+      - artifacts/runs/ocr_dz/out/plate_ocr_dz_w192.onnx
+      - datasets/ocr_dz/test.csv
+    outs:
+      - artifacts/models/plate_ocr_dz_int8.onnx:
+          cache: false
+      - artifacts/models/plate_ocr_dz_int8_contract.json:
+          cache: false
+      - artifacts/models/plate_ocr_dz_int8_eval.json:
+          cache: false
+
+  register_detector_dz:
+    cmd: >-
+      cp artifacts/runs/detector_dz/out/plate_detector_dz.onnx artifacts/models/plate_detector_dz.onnx
+      && python training/eval_detector.py --model artifacts/models/plate_detector_dz.onnx --real datasets/detector_dz --split val --prefix lpa_ --out artifacts/models/plate_detector_dz_eval.json
+    deps:
+      - training/eval_detector.py
+      - artifacts/runs/detector_dz/out/plate_detector_dz.onnx
+      - datasets/detector_dz
+    outs:
+      - artifacts/models/plate_detector_dz.onnx:
+          cache: false
+      - artifacts/models/plate_detector_dz_eval.json:
+          cache: false
+
+  manifest:
+    cmd: python model_compiler/build_model_manifest.py --detector plate_detector_dz.onnx --ocr plate_ocr_dz_int8.onnx --detector-quality candidate --ocr-quality candidate --detector-summary artifacts/runs/detector_dz/out/summary.json --detector-dataset "datasets/detector_dz (LPA real + synthetic DZ)" --ocr-source "fast-plate-ocr cct-xs-v2-global fine-tuned on Algerian plates, dynamic INT8"
+    deps:
+      - model_compiler/build_model_manifest.py
+      - artifacts/models/plate_detector_dz.onnx
+      - artifacts/models/plate_detector_dz_eval.json
+      - artifacts/models/plate_ocr_dz_int8.onnx
+      - artifacts/models/plate_ocr_dz_int8_eval.json
+    outs:
+      - artifacts/models/manifest.json:
+          cache: false
+
+  golden_suite:
+    cmd: python model_compiler/build_golden_suite.py --per-region 24 --regions DZ
+    deps:
+      - model_compiler/build_golden_suite.py
+      - artifacts/models/manifest.json
+    outs:
+      - ../shared-specs/golden-test-suite/expected.json:
+          cache: false
+      - ../shared-specs/golden-test-suite/images:
+          cache: false

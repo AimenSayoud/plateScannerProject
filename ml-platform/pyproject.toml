@@ -1,24 +1,18 @@
 [project]
 name = "alpr-ml-platform"
-version = "3.0.0"
-description = "Machine Learning & Synthetic Data Platform for Offline Global ALPR"
-readme = "README.md"
-requires-python = ">=3.10"
-dependencies = [
-    "opencv-python-headless>=4.10.0",
-    "pillow>=10.0.0",
-    "numpy>=1.24.0",
-    "pytest>=8.0.0",
-    "pydantic>=2.0.0",
-    "pyyaml>=6.0.0",
-    "onnx>=1.15.0",
-    "onnxruntime>=1.18.0"
-]
+version = "4.0.0"
+description = "Data, synthetic generation, training, export and parity tooling for the offline ALPR engine"
+requires-python = ">=3.12,<3.13"
+# Exact pins live in requirements/core.txt and requirements/train.txt.
 
 [build-system]
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
+[tool.setuptools]
+packages = ["alpr_ml"]
+
 [tool.pytest.ini_options]
-testpaths = ["synthetic_factory/tests", "data_engineering"]
+testpaths = ["alpr_ml", "data_engineering", "model_compiler", "training", "../shared-specs"]
 python_files = "test_*.py"
+pythonpath = ["."]

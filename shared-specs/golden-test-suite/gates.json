@@ -1,0 +1,11 @@
+{
+  "description": "Acceptance thresholds for the golden suite. Accuracy thresholds are plan v3 section 12 values; corner error is in source pixels of the 640x480 golden scenes. Kotlin parity tolerances are ~100x the measured JVM differences (7e-5 px corners, 5e-7 OCR probabilities, 2026-10-23); a 1/255 -> 1/256 scaling bug produces 0.10 px and is caught.",
+  "min_detector_confidence": 0.45,
+  "max_python_corner_drift_px": 0.001,
+  "max_python_prob_drift": 1e-05,
+  "kotlin_max_corner_diff_px": 0.01,
+  "kotlin_max_ocr_prob_diff": 0.0001,
+  "min_detection_rate": 0.97,
+  "max_mean_corner_error_px": 2.2,
+  "min_exact_match": 0.97
+}

@@ -1,0 +1,23 @@
+{
+  "dataset": "real crops: datasets/ocr_dz/test.csv",
+  "results": {
+    "fp32": {
+      "exact": 0.954337899543379,
+      "n": 219,
+      "by_length": {
+        "10": "149/157",
+        "11": "60/62"
+      }
+    },
+    "int8": {
+      "exact": 0.9497716894977168,
+      "n": 219,
+      "by_length": {
+        "10": "148/157",
+        "11": "60/62"
+      }
+    }
+  },
+  "int8_drop_points": 0.46,
+  "shipped": "plate_ocr_dz_int8.onnx"
+}

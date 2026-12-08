@@ -1,0 +1,6 @@
+# Training extras. torch 2.2.2 is the last release with macOS x86_64 wheels (needs numpy<2).
+-r core.txt
+torch==2.2.2
+torchvision==0.17.2
+ultralytics==8.4.184
+onnxslim==0.1.98

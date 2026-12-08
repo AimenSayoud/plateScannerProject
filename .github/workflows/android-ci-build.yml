@@ -1,87 +1,46 @@
-name: Android Client CI & Verification
+name: Android
 
 on:
   push:
     branches: [main]
-    paths:
-      - 'android-client/**'
-      - 'shared-specs/**'
-      - '.github/workflows/android-ci-build.yml'
+    paths: ['android-client/**', 'shared-specs/**', 'ml-platform/artifacts/models/**', '.github/workflows/android-ci-build.yml']
   pull_request:
-    branches: [main]
-    paths:
-      - 'android-client/**'
-      - 'shared-specs/**'
-      - '.github/workflows/android-ci-build.yml'
+    paths: ['android-client/**', 'shared-specs/**', 'ml-platform/artifacts/models/**', '.github/workflows/android-ci-build.yml']
 
 jobs:
-  verify-android-architecture:
-    name: Verify Multi-Module Architecture & Contracts
+  build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-client
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          python-version: '3.11'
-
-      - name: Verify Clean Multi-Module DAG Topology
-        run: python android-client/test_app_architecture.py
-
-      - name: Verify Core Engine Rectifier & 2-Line Split
-        run: python android-client/core-alpr-engine/test_rectifier_logic.py
-
-      - name: Verify Zero-Copy Detector Direct Buffers
-        run: python android-client/core-alpr-engine/test_detector_contract.py
-
-      - name: Verify Dual OCR Decoders
-        run: python android-client/core-alpr-engine/test_ocr_decoders.py
-
-      - name: Verify Temporal Consensus & Regional Syntax
-        run: python android-client/core-alpr-engine/test_consensus_and_syntax.py
-
-      - name: Verify Pipeline Coordinator Orchestration
-        run: python android-client/core-alpr-engine/test_coordinator_flow.py
-
-      - name: Verify Model Asset Manager & SHA-256
-        run: python android-client/core-model-manager/test_model_manager.py
-
-      - name: Verify Room Database & Preferences
-        run: python android-client/core-database/test_database_and_preferences.py
-
-      - name: Verify 3-State Thermal Machine & CameraX Analyzer
-        run: python android-client/feature-scanner/test_scanner_flow.py
-
-      - name: Verify History Export & Active Learning Harvester
-        run: python android-client/feature-history/test_history_and_settings.py
-
-  build-android-modules:
-    name: Build Android Modules & Check Syntax
-    needs: verify-android-architecture
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
+          distribution: temurin
           java-version: '17'
-          distribution: 'temurin'
-
-      - name: Validate Gradle Files Syntax & Structure
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Lint
+        run: ./gradlew lint
+      - name: Unit tests (incl. Kotlin-vs-Python golden parity on the JVM)
+        run: ./gradlew testDebugUnitTest
+      - name: Assemble debug APK
+        run: ./gradlew assembleDebug
+      - name: App must stay offline (no network permission in the merged manifest)
         run: |
-          echo "Validating Android Client build configuration..."
-          test -f android-client/settings.gradle.kts
-          test -f android-client/build.gradle.kts
-          test -f android-client/gradle/libs.versions.toml
-          test -f android-client/core-alpr-engine/build.gradle.kts
-          test -f android-client/core-model-manager/build.gradle.kts
-          test -f android-client/core-database/build.gradle.kts
-          test -f android-client/feature-scanner/build.gradle.kts
-          test -f android-client/feature-history/build.gradle.kts
-          test -f android-client/feature-settings/build.gradle.kts
-          test -f android-client/app/build.gradle.kts
-          echo "All 7 Android module configurations validated successfully!"
+          if grep -E 'android.permission.(INTERNET|ACCESS_NETWORK_STATE)' app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml; then
+            echo "::error::A dependency added a network permission"; exit 1
+          fi
+      - name: 16 KB page-size alignment (Google Play requirement for API 35+)
+        run: $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/zipalign -c -P 16 -v 4 app/build/outputs/apk/debug/app-debug.apk | tail -1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            android-client/**/build/reports/
+            android-client/**/build/test-results/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: android-client/app/build/outputs/apk/debug/app-debug.apk

@@ -1,140 +1,128 @@
 {
-  "schema_version": "3.0",
-  "description": "Single Source of Truth specification for Global Offline ALPR plate formatting, homoglyph disambiguation, and regional syntax validation.",
+  "schema_version": "4.0",
+  "description": "Single source of truth for plate syntax validation and homoglyph correction, read by the Python ML platform and the Kotlin engine. Each format is a string of slot-class keys; each class lists its allowed characters and whether it is a letter or digit slot (which homoglyph map applies).",
   "homoglyph_maps": {
-    "to_digit": {
-      "O": "0",
-      "D": "0",
-      "Q": "0",
-      "I": "1",
-      "L": "1",
-      "Z": "2",
-      "S": "5",
-      "G": "6",
-      "B": "8"
-    },
-    "to_letter": {
-      "0": "O",
-      "1": "I",
-      "2": "Z",
-      "5": "S",
-      "6": "G",
-      "8": "B"
-    }
+    "to_digit": {"O": "0", "D": "0", "Q": "0", "I": "1", "L": "1", "Z": "2", "S": "5", "G": "6", "B": "8"},
+    "to_letter": {"0": "O", "1": "I", "2": "Z", "5": "S", "6": "G", "8": "B"}
   },
+  "default_classes": {
+    "L": {"kind": "letter", "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"},
+    "D": {"kind": "digit", "chars": "0123456789"},
+    "A": {"kind": "any", "chars": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
+  },
+  "any_region": {"code": "ANY", "min_length": 4, "max_length": 10},
   "regions": [
     {
       "code": "PL",
       "name": "Poland",
       "ocr_pack": "latin_global_base",
-      "templates": [
-        "LLDDDDD",
-        "LLLDDDDD",
-        "LLDDDDL",
-        "LLLDDDDL",
-        "LLDDDLL",
-        "LLLDDDLL"
-      ],
-      "banned_chars": ["Q"],
-      "valid_prefixes": [
-        "B", "C", "D", "E", "F", "G", "K", "L", "N", "O", "P", "R", "S", "T", "W", "Z"
-      ],
-      "regex": "^[B-Z][A-Z]{1,2}[0-9]{3,5}[A-Z]{0,2}$",
-      "description": "1st letter is Voivodeship, 2nd (and optional 3rd) are Powiat. Letter Q is forbidden. Suffix group can be numeric or mixed alphanumeric."
+      "euroband_code": "PL",
+      "source": "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Poland",
+      "classes": {
+        "V": {"kind": "letter", "chars": "BCDEFGKLNOPRSTWZ"},
+        "L": {"kind": "letter", "chars": "ABCDEFGHIJKLMNOPRSTUVWXYZ"},
+        "S": {"kind": "letter", "chars": "ACEFGHJKLMNPRSTUVWXY"}
+      },
+      "formats": ["VLDDDDD", "VLDDDDS", "VLDDDSS", "VLDSDDD", "VLDSSDD", "VLLDDDDD", "VLLDDDDS", "VLLDDDSS", "VLLSDDD"],
+      "regex": "^[BCDEFGKLNOPRSTWZ][A-PR-Z]{1,2}[0-9ACEFGHJKLMNPRSTUVWXY]{4,5}$",
+      "notes": "First letter = voivodeship, second (and third) = powiat. Q is never used. B, D, I, O, Z cannot appear in the series after the area code. Only series patterns listed in the source are included; add others when verified."
     },
     {
       "code": "FR",
       "name": "France (SIV)",
       "ocr_pack": "latin_global_base",
-      "templates": [
-        "LLDDDLL"
+      "euroband_code": "F",
+      "source": "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_France",
+      "classes": {
+        "F": {"kind": "letter", "chars": "ABCDEFGHJKLMNPQRSTVWXYZ"}
+      },
+      "formats": ["FFDDDFF"],
+      "forbidden_slices": [
+        {"start": 0, "end": 2, "values": ["SS"]},
+        {"start": 5, "end": 7, "values": ["SS"]},
+        {"start": 2, "end": 5, "values": ["000"]}
       ],
-      "banned_chars": ["I", "O", "U"],
       "regex": "^[A-HJ-NP-TV-Z]{2}[0-9]{3}[A-HJ-NP-TV-Z]{2}$",
-      "description": "SIV format: 2 Letters + 3 Digits + 2 Letters. Letters I, O, U are strictly forbidden to prevent confusion with 1, 0, V."
+      "notes": "AA-001-AA to ZZ-999-ZZ. I, O and U are not used. SS is excluded. WW in the first group marks a temporary plate and is valid."
     },
     {
       "code": "IT",
       "name": "Italy",
       "ocr_pack": "latin_global_base",
-      "templates": [
-        "LLDDDLL"
-      ],
-      "banned_chars": ["I", "O", "Q", "U"],
+      "euroband_code": "I",
+      "source": "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Italy",
+      "classes": {
+        "T": {"kind": "letter", "chars": "ABCDEFGHJKLMNPRSTVWXYZ"}
+      },
+      "formats": ["TTDDDTT"],
       "regex": "^[A-HJ-NPR-TV-Z]{2}[0-9]{3}[A-HJ-NPR-TV-Z]{2}$",
-      "description": "Standard Italian 1994+ format: 2 Letters + 3 Digits + 2 Letters. Letters I, O, Q, U are excluded."
+      "notes": "1994+ format. I, O, Q and U are excluded. Not re-verified in the 2026-10-22 audit."
     },
     {
       "code": "DE",
       "name": "Germany",
       "ocr_pack": "latin_global_base",
-      "templates": [
-        "LLDDD",
-        "LLDDDD",
-        "LLDDDL",
-        "LLLDDD",
-        "LLLDDDD",
-        "LLLDDDL",
-        "LLLLDDD",
-        "LLLLDDDD",
-        "LLLLDDDL"
+      "euroband_code": "D",
+      "source": "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Germany",
+      "classes": {
+        "X": {"kind": "letter", "chars": "EH"}
+      },
+      "formats": [
+        "LLD", "LLDD", "LLDDD", "LLDDDD", "LLDX", "LLDDX", "LLDDDX", "LLDDDDX",
+        "LLLD", "LLLDD", "LLLDDD", "LLLDDDD", "LLLDX", "LLLDDX", "LLLDDDX", "LLLDDDDX",
+        "LLLLD", "LLLLDD", "LLLLDDD", "LLLLDDDD", "LLLLDX", "LLLLDDX", "LLLLDDDX",
+        "LLLLLD", "LLLLLDD", "LLLLLDDD", "LLLLLDX", "LLLLLDDX"
       ],
-      "optional_suffixes": ["E", "H"],
-      "regex": "^[A-Z]{2,5}[0-9]{1,4}[EH]?$",
-      "description": "1-3 letters for city/district prefix, 1-2 middle letters, 1-4 digits. Trailing E (electric) or H (historic) is allowed."
+      "regex": "^(?=.{3,8}$)[A-Z]{2,5}[0-9]{1,4}[EH]?$",
+      "notes": "1-3 letter district + 1-2 letter series + 1-4 digits, optional E (electric) or H (historic) suffix, at most 8 characters in total (suffix counted). District codes with umlauts (e.g. BÖ, FÜ) cannot be read by the Latin-37 OCR alphabet and are out of scope until an alphabet with Ä, Ö, Ü exists."
     },
     {
       "code": "UK",
       "name": "United Kingdom",
       "ocr_pack": "latin_global_base",
-      "templates": [
-        "LLDDLLL"
-      ],
-      "banned_suffix_chars": ["I", "Q", "Z"],
-      "regex": "^[A-Z]{2}[0-9]{2}[A-HJ-PR-Y]{3}$",
-      "description": "Current UK format: 2 DVLA area letters + 2 age identifier digits + 3 random letters. Letters I, Q, Z are banned in 3-letter suffix."
+      "euroband_code": "UK",
+      "source": "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_the_United_Kingdom",
+      "classes": {
+        "M": {"kind": "letter", "chars": "ABCDEFGHJKLMNOPRSTUVWXY"},
+        "R": {"kind": "letter", "chars": "ABCDEFGHJKLMNOPRSTUVWXYZ"}
+      },
+      "formats": ["MMDDRRR"],
+      "regex": "^[A-HJ-PR-Y]{2}[0-9]{2}[A-HJ-PR-Z]{3}$",
+      "notes": "2001 format. I, Q and Z are not used in the two-letter local memory tag. I and Q are excluded from the three random letters; Z may appear there."
     },
     {
       "code": "DZ",
       "name": "Algeria",
-      "ocr_pack": "latin_global_base",
-      "templates": [
-        "DDDDDDDDDD",
-        "DDDDDDDDDDD"
+      "ocr_pack": "dz_digits",
+      "source": "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Algeria",
+      "formats": ["DDDDDDDDDD", "DDDDDDDDDDD"],
+      "numeric_slices": [
+        {"from_end": 2, "length": 2, "min": 1, "max": 69},
+        {"from_end": 5, "length": 1, "min": 1, "max": 9}
       ],
-      "is_pure_digits": true,
-      "suffix_range": {
-        "start_offset_from_end": 2,
-        "min": 1,
-        "max": 58
-      },
-      "regex": "^[0-9]{5,6}[0-9]{3}(0[1-9]|[1-4][0-9]|5[0-8])$",
-      "description": "Purely numeric: 5-6 digit serial + 3-digit vehicle type/year code + 2-digit Wilaya code (01-58). All letters are mapped to numeric homoglyphs."
+      "regex": "^[0-9]{5,6}[1-9][0-9]{2}[0-9]{2}$",
+      "notes": "Serial (5 digits) + vehicle class (1-9) + model year (2 digits) + wilaya code. 58 wilaya codes are in use; 11 more (up to 69) receive codes in January 2027. 6-digit serials are common on real plates (e.g. 074597 119 16 in the Kaggle Blida photos). Front plates are white, rear plates yellow."
     },
     {
       "code": "ES",
       "name": "Spain",
       "ocr_pack": "latin_global_base",
-      "templates": [
-        "DDDDLLL"
-      ],
-      "banned_chars": ["A", "E", "I", "O", "U", "Q"],
+      "euroband_code": "E",
+      "source": "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Spain",
+      "classes": {
+        "C": {"kind": "letter", "chars": "BCDFGHJKLMNPRSTVWXYZ"}
+      },
+      "formats": ["DDDDCCC"],
       "regex": "^[0-9]{4}[BCDFGHJKLMNPRSTVWXYZ]{3}$",
-      "description": "Post-2000 national format: 4 digits + 3 consonants. All vowels (A, E, I, O, U) and Q are excluded."
+      "notes": "2000+ national format: 4 digits + 3 consonants (no vowels, Ñ or Q). Not re-verified in the 2026-10-22 audit."
     },
     {
       "code": "US",
-      "name": "United States (General)",
+      "name": "United States (generic)",
       "ocr_pack": "latin_global_base",
-      "templates": [
-        "LLLDDDD",
-        "DLLLDDD",
-        "DDDLLLL",
-        "LLLDDD",
-        "DDDLLL"
-      ],
+      "formats": ["AAAAA", "AAAAAA", "AAAAAAA"],
       "regex": "^[A-Z0-9]{5,7}$",
-      "description": "Standard state passenger plate configurations: typically 6 to 7 alphanumeric characters."
+      "notes": "Formats vary by state; only length and character set are checked, so no homoglyph correction is possible."
     }
   ]
 }

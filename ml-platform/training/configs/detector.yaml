@@ -1,0 +1,24 @@
+# Stage 1 plate detector: YOLO pose, 1 class, 4 corner keypoints [TL, TR, BR, BL].
+model: yolo11n-pose.pt          # Ultralytics pretrained weights (AGPL-3.0, see docs/history/REMEDIATION_PLAN.md decision D1)
+dataset:
+  kpt_shape: [4, 3]
+  # Horizontal flip swaps left/right corners; this mapping keeps labels clockwise.
+  flip_idx: [1, 0, 3, 2]
+  names: {0: license_plate}
+train:                          # passed straight to ultralytics model.train(); defaults otherwise
+  imgsz: 384
+  epochs: 120
+  batch: 32
+  degrees: 10.0
+  perspective: 0.0005
+  fliplr: 0.5
+  patience: 30
+profiles:                       # override `train` for quick, CPU-only runs
+  smoke:
+    epochs: 12
+    batch: 16
+    workers: 2
+    patience: 0
+export:
+  imgsz: 384
+  opset: 17

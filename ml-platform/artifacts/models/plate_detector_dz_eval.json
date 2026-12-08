@@ -1,0 +1,29 @@
+{
+  "real": {
+    "dataset": "real: datasets/detector_dz/images/val/lpa_*",
+    "results": [
+      {
+        "model": "plate_detector_dz.onnx",
+        "images": 236,
+        "hit_rate": 0.9788135593220338,
+        "corners_labelled_hits": 55,
+        "mean_corner_error_px": 4.9,
+        "p95_corner_error_px": 9.03,
+        "mean_corner_error_pct_width": 2.8,
+        "p95_corner_error_pct_width": 5.72
+      }
+    ]
+  },
+  "synthetic": {
+    "dataset": "synthetic scenes seed=777 region=DZ (not used in training)",
+    "results": [
+      {
+        "model": "plate_detector_dz.onnx",
+        "scenes": 200,
+        "detection_rate": 1.0,
+        "mean_corner_error_px": 2.739459163546562,
+        "p95_corner_error_px": 5.242148828506469
+      }
+    ]
+  }
+}

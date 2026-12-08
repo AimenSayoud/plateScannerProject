@@ -1,0 +1,77 @@
+{
+  "description": "Shared conformance vectors for plate syntax validation. Run by pytest (ml-platform/alpr_ml) and by Kotlin JUnit (RegionalSyntaxValidator). expected = corrected plate, or null when the input must be rejected.",
+  "cases": [
+    {"region": "PL", "input": "PO12345", "expected": "PO12345", "note": "two-letter area + 5 digits"},
+    {"region": "PL", "input": "P012345", "expected": "PO12345", "note": "0 read in a letter slot becomes O"},
+    {"region": "PL", "input": "WE1234J", "expected": "WE1234J", "note": "series ending in an allowed letter"},
+    {"region": "PL", "input": "WE1234B", "expected": "WE12348", "note": "B is not allowed in the series, so it is read as 8"},
+    {"region": "PL", "input": "WE1234D", "expected": "WE12340", "note": "D is not allowed in the series, so it is read as 0"},
+    {"region": "PL", "input": "QA12345", "expected": null, "note": "Q is never used"},
+    {"region": "PL", "input": "KR4829A", "expected": "KR4829A", "note": "XY 1234J pattern"},
+    {"region": "PL", "input": "KRA1234", "expected": null, "note": "XYZ 1234 is not issued"},
+    {"region": "PL", "input": "KRAJ234", "expected": "KRAJ234", "note": "XYZ J234 pattern"},
+    {"region": "PL", "input": "WWL12345", "expected": "WWL12345", "note": "three-letter area + 5 digits"},
+    {"region": "PL", "input": "WWL1234O", "expected": "WWL12340", "note": "O cannot be a series letter, so it is read as 0"},
+    {"region": "PL", "input": "WPI1234", "expected": "WP11234", "note": "I in a digit slot of the two-letter form becomes 1"},
+
+    {"region": "FR", "input": "AB123CD", "expected": "AB123CD", "note": "SIV format"},
+    {"region": "FR", "input": "A8123CD", "expected": "AB123CD", "note": "8 in a letter slot becomes B"},
+    {"region": "FR", "input": "AB1Z3CD", "expected": "AB123CD", "note": "Z in a digit slot becomes 2"},
+    {"region": "FR", "input": "AI123CD", "expected": null, "note": "I is not used"},
+    {"region": "FR", "input": "AB000CD", "expected": null, "note": "number group starts at 001"},
+    {"region": "FR", "input": "SS123AB", "expected": null, "note": "SS is excluded"},
+    {"region": "FR", "input": "WW123AB", "expected": "WW123AB", "note": "temporary plate"},
+    {"region": "FR", "input": "AB123C0", "expected": null, "note": "0 maps to O, which is not used"},
+    {"region": "FR", "input": "AB-123-CD", "expected": "AB123CD", "note": "hyphens stripped"},
+    {"region": "FR", "input": "ab 123 cd", "expected": "AB123CD", "note": "lower case and spaces normalised"},
+    {"region": "FR", "input": "AB1234CD", "expected": null, "note": "wrong length"},
+
+    {"region": "IT", "input": "AB123CD", "expected": "AB123CD", "note": "1994+ format"},
+    {"region": "IT", "input": "AQ123CD", "expected": null, "note": "Q excluded"},
+    {"region": "IT", "input": "AB12SCD", "expected": "AB125CD", "note": "S in a digit slot becomes 5"},
+
+    {"region": "DE", "input": "BMW2026", "expected": "BMW2026", "note": "B MW 2026"},
+    {"region": "DE", "input": "BA1", "expected": "BA1", "note": "shortest form: 1 + 1 letters, 1 digit"},
+    {"region": "DE", "input": "MAB1234", "expected": "MAB1234", "note": "M AB 1234"},
+    {"region": "DE", "input": "MAB1234E", "expected": "MAB1234E", "note": "electric suffix, 8 characters"},
+    {"region": "DE", "input": "KAB123H", "expected": "KAB123H", "note": "historic suffix"},
+    {"region": "DE", "input": "KAB123Q", "expected": "KAB1230", "note": "Q is not a valid suffix; read as digit 0 (homoglyph correction can change the shape)"},
+    {"region": "DE", "input": "ABCDEF1", "expected": null, "note": "6 letters exceed 3 + 2"},
+    {"region": "DE", "input": "M1", "expected": null, "note": "too short"},
+    {"region": "DE", "input": "ABCD12345", "expected": null, "note": "more than 8 characters"},
+
+    {"region": "UK", "input": "BD51SMR", "expected": "BD51SMR", "note": "2001 format"},
+    {"region": "UK", "input": "BD51SMZ", "expected": "BD51SMZ", "note": "Z is allowed in the random letters"},
+    {"region": "UK", "input": "BD51SMQ", "expected": null, "note": "Q excluded from the random letters"},
+    {"region": "UK", "input": "ZD51SMR", "expected": null, "note": "Z not used in the memory tag"},
+    {"region": "UK", "input": "BI51SMR", "expected": null, "note": "I not used in the memory tag"},
+    {"region": "UK", "input": "BD5ISMR", "expected": "BD51SMR", "note": "I in a digit slot becomes 1"},
+    {"region": "UK", "input": "8D51SMR", "expected": "BD51SMR", "note": "8 in a letter slot becomes B"},
+
+    {"region": "DZ", "input": "0148912416", "expected": "0148912416", "note": "serial 01489, class 1, year 24, wilaya 16"},
+    {"region": "DZ", "input": "01489124I6", "expected": "0148912416", "note": "I becomes 1"},
+    {"region": "DZ", "input": "02639126O9", "expected": "0263912609", "note": "source example 02639-126-09 (Blida), O becomes 0"},
+    {"region": "DZ", "input": "0148912469", "expected": "0148912469", "note": "wilaya 69 accepted (codes 59-69 from January 2027)"},
+    {"region": "DZ", "input": "0148912470", "expected": null, "note": "wilaya 70 does not exist"},
+    {"region": "DZ", "input": "0148912400", "expected": null, "note": "wilaya 00 does not exist"},
+    {"region": "DZ", "input": "0148902416", "expected": null, "note": "vehicle class 0 does not exist"},
+    {"region": "DZ", "input": "026391266", "expected": null, "note": "9 digits"},
+    {"region": "DZ", "input": "01489212416", "expected": "01489212416", "note": "6-digit serial variant"},
+
+    {"region": "ES", "input": "2026BCD", "expected": "2026BCD", "note": "4 digits + 3 consonants"},
+    {"region": "ES", "input": "2026BCA", "expected": null, "note": "vowels excluded"},
+    {"region": "ES", "input": "2O26BCD", "expected": "2026BCD", "note": "O in a digit slot becomes 0"},
+    {"region": "ES", "input": "2026BC0", "expected": null, "note": "0 maps to O, a vowel"},
+
+    {"region": "US", "input": "7XYZ123", "expected": "7XYZ123", "note": "generic 7 characters"},
+    {"region": "US", "input": "ABC-1234", "expected": "ABC1234", "note": "hyphen stripped"},
+    {"region": "US", "input": "ABC", "expected": null, "note": "too short"},
+    {"region": "US", "input": "ABCDEFGH", "expected": null, "note": "too long"},
+
+    {"region": "ANY", "input": "ab 123", "expected": "AB123", "note": "any region: normalised, length 4-10"},
+    {"region": "ANY", "input": "AB", "expected": null, "note": "too short"},
+    {"region": "ANY", "input": "AB123456789", "expected": null, "note": "too long"},
+
+    {"region": "XX", "input": "AB123CD", "expected": null, "note": "unknown region fails closed"}
+  ]
+}

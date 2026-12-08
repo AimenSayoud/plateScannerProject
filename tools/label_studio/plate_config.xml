@@ -1,0 +1,18 @@
+<View>
+  <Header value="Fix the plate outline (4 corners on the plate's outer edge), then type the number"/>
+  <Image name="image" value="$image" zoom="true" zoomControl="true" rotateControl="false"/>
+  <PolygonLabels name="plate" toName="image" strokeWidth="2" pointSize="small" opacity="0.25">
+    <Label value="plate" background="#00C853"/>
+  </PolygonLabels>
+  <TextArea name="text" toName="image" perRegion="true" editable="true" maxSubmissions="1"
+            placeholder="digits only, as printed, e.g. 1234511816"/>
+  <Choices name="layout" toName="image" perRegion="true" choice="single" showInLine="true">
+    <Choice value="1 line"/><Choice value="2 lines"/><Choice value="3 lines"/>
+  </Choices>
+  <Choices name="color" toName="image" perRegion="true" choice="single" showInLine="true">
+    <Choice value="yellow"/><Choice value="white"/>
+  </Choices>
+  <Choices name="quality" toName="image" perRegion="true" choice="single" showInLine="true">
+    <Choice value="readable"/><Choice value="unreadable"/>
+  </Choices>
+</View>

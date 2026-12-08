@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Deliberate pins, documented in gradle/libs.versions.toml and docs/history/REMEDIATION_PLAN.md:
+         OpenCV stays on 4.x (5.0 changes the Java API); onnxruntime 1.23.2 is test-only and is
+         the last desktop build with macOS x86_64 natives. -->
+    <issue id="NewerVersionAvailable">
+        <ignore regexp="org\.opencv:opencv than 4\." />
+        <ignore regexp="com\.microsoft\.onnxruntime:onnxruntime than 1\.23\.2" />
+    </issue>
+    <!-- targetSdk stays 36 until the app is tested on an API 37 device (behaviour changes). -->
+    <issue id="OldTargetApi" severity="informational" />
+    <!-- Release ships arm64-v8a only: a phone camera scanner; x86_64 would double native size. -->
+    <issue id="ChromeOsAbiSupport" severity="informational" />
+    <!-- Keep pinned AGP 9.4.1 reproducible regardless of upstream Maven releases. -->
+    <issue id="AndroidGradlePluginVersion" severity="informational" />
+</lint>

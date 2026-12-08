@@ -1,46 +1,59 @@
 package com.example.alpr.engine.consensus
 
 /**
- * Multi-frame video temporal consensus tracker.
- * Solves transient motion blur, headlight/sun glare, and hand jitter by accumulating
- * per-character confidence scores across a sliding ring buffer.
+ * Multi-frame temporal consensus tracker.
+ * Accumulates per-character confidence over a sliding window so a transient misread
+ * (motion blur, glare) is outvoted by the surrounding frames. Readings are tied to one plate:
+ * when the detected box no longer overlaps the previous one, the window restarts.
  */
 class TemporalPlateTracker(
     private val windowSize: Int = 5,
     private val minConsensusFrames: Int = 3,
-    private val minConfidenceThreshold: Float = 0.78f
+    private val minConfidenceThreshold: Float = 0.78f,
+    private val maxObservationAgeMs: Long = 1200L,
+    private val minSamePlateIou: Double = 0.3,
+    private val minTextLength: Int = 4,
+    private val minFrameConfidence: Float = 0.50f
 ) {
-    private data class FrameObservation(
+    private class FrameObservation(
         val text: String,
         val confidence: Float,
         val charConfs: FloatArray,
+        val box: PlateBox?,
         val timestampMs: Long
     )
 
     private val buffer = ArrayDeque<FrameObservation>(windowSize)
 
+    /**
+     * Adds one OCR reading and returns the consensus plate once enough agreeing,
+     * confident frames have been seen for the same plate; null otherwise.
+     */
     @Synchronized
     fun addObservationAndEvaluate(
         rawText: String,
         meanConf: Float,
         charConfs: FloatArray,
+        box: PlateBox? = null,
         nowMs: Long = System.currentTimeMillis()
     ): String? {
-        // Evict stale readings older than 1,200 ms (e.g., camera pointed at a different car)
-        while (buffer.isNotEmpty() && (nowMs - buffer.first().timestampMs) > 1200L) {
+        while (buffer.isNotEmpty() && nowMs - buffer.first().timestampMs > maxObservationAgeMs) {
             buffer.removeFirst()
         }
 
-        if (rawText.length < 4 || meanConf < 0.50f) return null
-
-        if (buffer.size == windowSize) {
-            buffer.removeFirst()
+        val previousBox = buffer.lastOrNull()?.box
+        if (box != null && previousBox != null && box.iou(previousBox) < minSamePlateIou) {
+            buffer.clear()
         }
-        buffer.addLast(FrameObservation(rawText, meanConf, charConfs, nowMs))
+
+        if (rawText.length < minTextLength || meanConf < minFrameConfidence) return null
+
+        if (buffer.size == windowSize) buffer.removeFirst()
+        buffer.addLast(FrameObservation(rawText, meanConf, charConfs, box, nowMs))
 
         if (buffer.size < minConsensusFrames) return null
 
-        // Step 1: Find the dominant string length across the sliding window
+        // Step 1: the dominant string length across the window
         val dominantLength = buffer.groupingBy { it.text.length }
             .eachCount()
             .maxByOrNull { it.value }
@@ -49,29 +62,21 @@ class TemporalPlateTracker(
 
         val matchingFrames = buffer.filter { it.text.length == dominantLength }
 
-        // Step 2: Confidence-weighted voting for each character slot 0 until dominantLength
-        val consensusBuilder = StringBuilder(dominantLength)
+        // Step 2: confidence-weighted vote for each character slot
+        val consensus = StringBuilder(dominantLength)
         var totalWinningScore = 0f
-
         for (slot in 0 until dominantLength) {
-            val charWeights = mutableMapOf<Char, Float>()
+            val charWeights = HashMap<Char, Float>()
             for (obs in matchingFrames) {
-                val ch = obs.text[slot]
                 val weight = if (slot < obs.charConfs.size) obs.charConfs[slot] else obs.confidence
-                charWeights[ch] = (charWeights[ch] ?: 0f) + weight
+                charWeights.merge(obs.text[slot], weight, Float::plus)
             }
-
             val winner = charWeights.maxByOrNull { it.value } ?: return null
-            consensusBuilder.append(winner.key)
-            totalWinningScore += (winner.value / matchingFrames.size)
+            consensus.append(winner.key)
+            totalWinningScore += winner.value / matchingFrames.size
         }
 
-        val finalMeanScore = totalWinningScore / dominantLength
-        return if (finalMeanScore >= minConfidenceThreshold) {
-            consensusBuilder.toString()
-        } else {
-            null
-        }
+        return consensus.toString().takeIf { totalWinningScore / dominantLength >= minConfidenceThreshold }
     }
 
     @Synchronized

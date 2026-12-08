@@ -9,6 +9,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 .venv/
+.*-venv/
 venv/
 ENV/
 env/
@@ -31,7 +32,6 @@ wandb/
 ml-platform/datasets/
 ml-platform/raw_data/
 ml-platform/artifacts/checkpoints/
-ml-platform/synthetic_factory/sample_outputs/
 
 # DVC (Data Version Control)
 # Allow tracking .dvc files and dvc.yaml, but ignore cache and data directories
@@ -51,4 +51,11 @@ captures/
 *.apk
 *.aab
 
-# Note: Retain architecture PDFs, shared-specs, golden suite, and source code
+# Release signing secrets
+keystore.properties
+*.jks
+*.keystore
+
+# Regenerable training outputs (dvc repro); only shipped models are committed
+ml-platform/artifacts/*.log
+ml-platform/artifacts/models/plate_detector.onnx

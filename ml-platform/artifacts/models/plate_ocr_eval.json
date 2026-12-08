@@ -1,0 +1,78 @@
+{
+  "dataset": "synthetic plates (alpr_ml.synth), +-3 px corner jitter, plate_degradation()",
+  "seed": 1234,
+  "regions": {
+    "PL": {
+      "n": 200,
+      "raw_exact": 0.685,
+      "validated_exact": 0.705,
+      "validated_ci95": [
+        0.6384,
+        0.7639
+      ]
+    },
+    "FR": {
+      "n": 200,
+      "raw_exact": 0.645,
+      "validated_exact": 0.645,
+      "validated_ci95": [
+        0.5765,
+        0.708
+      ]
+    },
+    "IT": {
+      "n": 200,
+      "raw_exact": 0.69,
+      "validated_exact": 0.7,
+      "validated_ci95": [
+        0.6332,
+        0.7593
+      ]
+    },
+    "DE": {
+      "n": 200,
+      "raw_exact": 0.69,
+      "validated_exact": 0.72,
+      "validated_ci95": [
+        0.6541,
+        0.7776
+      ]
+    },
+    "UK": {
+      "n": 200,
+      "raw_exact": 0.695,
+      "validated_exact": 0.715,
+      "validated_ci95": [
+        0.6488,
+        0.7731
+      ]
+    },
+    "DZ": {
+      "n": 200,
+      "raw_exact": 0.01,
+      "validated_exact": 0.01,
+      "validated_ci95": [
+        0.0027,
+        0.0357
+      ]
+    },
+    "ES": {
+      "n": 200,
+      "raw_exact": 0.775,
+      "validated_exact": 0.775,
+      "validated_ci95": [
+        0.7123,
+        0.8274
+      ]
+    },
+    "US": {
+      "n": 200,
+      "raw_exact": 0.605,
+      "validated_exact": 0.605,
+      "validated_ci95": [
+        0.5359,
+        0.6702
+      ]
+    }
+  }
+}

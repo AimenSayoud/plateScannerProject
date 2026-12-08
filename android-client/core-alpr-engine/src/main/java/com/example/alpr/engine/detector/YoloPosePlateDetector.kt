@@ -1,107 +1,79 @@
 package com.example.alpr.engine.detector
 
-import ai.onnxruntime.*
-import org.opencv.core.*
-import org.opencv.imgproc.Imgproc
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.FloatBuffer
-import java.util.Collections
+import ai.onnxruntime.OnnxTensor
+import ai.onnxruntime.OrtEnvironment
+import ai.onnxruntime.OrtSession
+import com.example.alpr.engine.DetectorContract
+import com.example.alpr.engine.TensorLayout
+import com.example.alpr.engine.preprocess.Letterbox
+import com.example.alpr.engine.preprocess.TensorPacker
+import org.opencv.core.CvType
+import org.opencv.core.Mat
+import org.opencv.core.Point
 
-data class PlateDetection(
-    val score: Float,
-    val clockwiseCorners: Array<Point> // [TL, TR, BR, BL] in original ROI coordinates
-) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-        other as PlateDetection
-        if (score != other.score) return false
-        if (!clockwiseCorners.contentEquals(other.clockwiseCorners)) return false
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = score.hashCode()
-        result = 31 * result + clockwiseCorners.contentHashCode()
-        return result
-    }
-}
+/** Best plate in a frame: score and corners [TL, TR, BR, BL] in source-image pixels. */
+class PlateDetection(val score: Float, val clockwiseCorners: Array<Point>)
 
 /**
- * Runs Ultralytics YOLO11n-pose 4-corner plate detector via ONNX Runtime Mobile.
- * Utilizes a pre-allocated Direct Native ByteBuffer (1.76 MB) to achieve zero GC heap allocations.
+ * Runs a YOLO pose plate detector exported with embedded NMS
+ * (output [1, max_det, 6 + 3 * keypoints], coordinates in letterboxed input pixels).
+ * Input: letterboxed RGB, NCHW float in [0, 1], matching Ultralytics training.
  */
 class YoloPosePlateDetector(
-    private val ortEnv: OrtEnvironment,
-    modelBytes: ByteArray,
-    sessionOptions: OrtSession.SessionOptions
+    private val env: OrtEnvironment,
+    private val session: OrtSession,
+    private val contract: DetectorContract
 ) : AutoCloseable {
 
-    private val session: OrtSession = ortEnv.createSession(modelBytes, sessionOptions)
-    private val inputName: String = session.inputNames.iterator().next()
-    private val inputShape = longArrayOf(1, 3, 384, 384)
+    private val size = contract.inputSize
+    private val letterbox = Letterbox(size, contract.padValue)
+    private val letterboxed = Mat(size, size, CvType.CV_8UC3)
+    private val packer = TensorPacker(size, size, 3)
+    private val inputShape = longArrayOf(1, 3, size.toLong(), size.toLong())
+    private val rows = FloatArray(contract.maxDetections * contract.rowSize)
 
-    // Pre-allocated Direct Native Buffer (1 * 3 * 384 * 384 * 4 bytes = 1.76 MB, zero GC churn)
-    private val directFloatBuffer: FloatBuffer = ByteBuffer
-        .allocateDirect(1 * 3 * 384 * 384 * 4)
-        .order(ByteOrder.nativeOrder())
-        .asFloatBuffer()
+    init {
+        require(contract.numKeypoints == 4) { "Plate detector must predict 4 corners, contract says ${contract.numKeypoints}" }
+    }
 
-    private val resizedMat = Mat(384, 384, CvType.CV_8UC3)
-    private val rgbByteArray = ByteArray(384 * 384 * 3)
-
-    /**
-     * Runs YOLO11n-pose exported with nms=True (Output shape: [1, max_det, 18])
-     * Row format: [x1, y1, x2, y2, score, class_id, kx0, ky0, kv0, kx1, ky1, kv1, kx2, ky2, kv2, kx3, ky3, kv3]
-     */
+    /** [roiRgb] is CV_8UC3 RGB. Returns the highest-scoring plate above [minConfidence], or null. */
     @Synchronized
-    fun detectBestPlate(roiRgbMat: Mat, minConfidence: Float = 0.45f): PlateDetection? {
-        val origW = roiRgbMat.cols().toDouble()
-        val origH = roiRgbMat.rows().toDouble()
+    fun detectBestPlate(roiRgb: Mat, minConfidence: Float): PlateDetection? {
+        val transform = letterbox.apply(roiRgb, letterboxed)
+        val input = packer.packFloat(letterboxed, TensorLayout.NCHW)
 
-        // Resize ROI to model input resolution 384x384
-        Imgproc.resize(roiRgbMat, resizedMat, Size(384.0, 384.0))
-        resizedMat.get(0, 0, rgbByteArray)
+        OnnxTensor.createTensor(env, input, inputShape).use { tensor ->
+            session.run(mapOf(contract.inputName to tensor)).use { result ->
+                val output = result.get(0) as OnnxTensor
+                val buffer = output.floatBuffer
+                val count = minOf(buffer.remaining(), rows.size)
+                buffer.get(rows, 0, count)
 
-        // Pack planar NCHW float buffer in [0.0, 1.0]
-        directFloatBuffer.rewind()
-        val planeSize = 384 * 384
-        for (c in 0..2) {
-            for (i in 0 until planeSize) {
-                val unsignedByte = rgbByteArray[i * 3 + c].toInt() and 0xFF
-                directFloatBuffer.put(unsignedByte / 255.0f)
-            }
-        }
-        directFloatBuffer.rewind()
+                // First maximum wins, exactly like numpy.argmax in the Python reference
+                val stride = contract.rowSize
+                var best = -1
+                var bestScore = Float.NEGATIVE_INFINITY
+                for (r in 0 until count / stride) {
+                    val score = rows[r * stride + 4]
+                    if (score > bestScore) {
+                        bestScore = score
+                        best = r
+                    }
+                }
+                if (best < 0 || bestScore < minConfidence) return null
 
-        OnnxTensor.createTensor(ortEnv, directFloatBuffer, inputShape).use { inputTensor ->
-            session.run(Collections.singletonMap(inputName, inputTensor)).use { results ->
-                @Suppress("UNCHECKED_CAST")
-                val output = results[0].value as Array<Array<FloatArray>>
-                val topRow = output[0].firstOrNull() ?: return null
-
-                val score = topRow[4]
-                if (score < minConfidence) return null
-
-                // Project 4 corner keypoints back to original ROI dimensions
-                val scaleX = origW / 384.0
-                val scaleY = origH / 384.0
-
-                val corners = arrayOf(
-                    Point(topRow[6] * scaleX, topRow[7] * scaleY),   // KP 0: TL
-                    Point(topRow[9] * scaleX, topRow[10] * scaleY),  // KP 1: TR
-                    Point(topRow[12] * scaleX, topRow[13] * scaleY), // KP 2: BR
-                    Point(topRow[15] * scaleX, topRow[16] * scaleY)  // KP 3: BL
-                )
-
-                return PlateDetection(score, corners)
+                val base = best * stride + 6
+                val corners = Array(4) { k ->
+                    transform.toSource(rows[base + k * 3].toDouble(), rows[base + k * 3 + 1].toDouble())
+                }
+                return PlateDetection(bestScore, corners)
             }
         }
     }
 
     override fun close() {
-        resizedMat.release()
+        letterbox.release()
+        letterboxed.release()
         session.close()
     }
 }
